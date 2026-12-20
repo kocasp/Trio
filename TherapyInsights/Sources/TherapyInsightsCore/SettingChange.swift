@@ -123,9 +123,9 @@ public struct ChangeReview: Equatable, Sendable {
             if let rates = pump.supportedBasalRates?.filter({ $0 > 0 }), !rates.isEmpty {
                 return rates.min { abs($0 - value) < abs($1 - value) }!
             }
-            return value.insightsRounded(to: 3)
-        case .carbRatio: return value.insightsRounded(to: 1)
-        case .insulinSensitivity, .target: return value.insightsRounded(to: 0)
+            return InsightsMath.round(value, 3)
+        case .carbRatio: return InsightsMath.round(value, 1)
+        case .insulinSensitivity, .target: return InsightsMath.round(value, 0)
         }
     }
 

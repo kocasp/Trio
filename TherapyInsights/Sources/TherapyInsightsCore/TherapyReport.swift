@@ -139,26 +139,26 @@ extension TherapyReport {
         return Period(
             start: t.history.start,
             end: t.history.end,
-            days: t.days.insightsRounded(to: 1),
-            cgmCoveragePercent: expected > 0 ? min(100, Double(t.glucose.count) / expected * 100).insightsRounded(to: 1) : 0
+            days: InsightsMath.round(t.days, 1),
+            cgmCoveragePercent: expected > 0 ? InsightsMath.round(min(100, Double(t.glucose.count) / expected * 100), 1) : 0
         )
     }
 
     private static func glucoseSummary(_ t: InsightsTimeline) -> GlucoseSummary? {
         let values: [Double] = t.glucose.map { $0.mgdL }
-        guard let mean = values.insightsMean else { return nil }
+        guard let mean = InsightsMath.mean(values) else { return nil }
         let sd = (values.reduce(0) { $0 + pow($1 - mean, 2) } / Double(values.count)).squareRoot()
         return GlucoseSummary(
             readings: values.count,
-            meanMgdL: mean.insightsRounded(to: 0),
-            standardDeviationMgdL: sd.insightsRounded(to: 0),
-            coefficientOfVariationPercent: (sd / mean * 100).insightsRounded(to: 1),
-            glucoseManagementIndicatorPercent: (3.31 + 0.02392 * mean).insightsRounded(to: 1),
-            percentBelow54: values.insightsPercent { $0 < 54 },
-            percentBelow70: values.insightsPercent { $0 < 70 },
-            percentInRange70To180: values.insightsPercent { $0 >= 70 && $0 <= 180 },
-            percentAbove180: values.insightsPercent { $0 > 180 },
-            percentAbove250: values.insightsPercent { $0 > 250 },
+            meanMgdL: InsightsMath.round(mean, 0),
+            standardDeviationMgdL: InsightsMath.round(sd, 0),
+            coefficientOfVariationPercent: InsightsMath.round((sd / mean * 100), 1),
+            glucoseManagementIndicatorPercent: InsightsMath.round((3.31 + 0.02392 * mean), 1),
+            percentBelow54: InsightsMath.percent(values) { $0 < 54 },
+            percentBelow70: InsightsMath.percent(values) { $0 < 70 },
+            percentInRange70To180: InsightsMath.percent(values) { $0 >= 70 && $0 <= 180 },
+            percentAbove180: InsightsMath.percent(values) { $0 > 180 },
+            percentAbove250: InsightsMath.percent(values) { $0 > 250 },
             hypoglycemiaEvents: hypoglycemiaEvents(t.glucose)
         )
     }
@@ -203,14 +203,14 @@ extension TherapyReport {
             let values = glucoseByHour[hour].sorted()
             return HourlyProfile(
                 hour: hour,
-                medianMgdL: values.insightsPercentile(0.5)?.insightsRounded(to: 0),
-                p10MgdL: values.insightsPercentile(0.1)?.insightsRounded(to: 0),
-                p90MgdL: values.insightsPercentile(0.9)?.insightsRounded(to: 0),
-                percentBelow70: values.isEmpty ? nil : values.insightsPercent { $0 < 70 },
-                percentAbove180: values.isEmpty ? nil : values.insightsPercent { $0 > 180 },
-                scheduledBasalUnitsPerHour: scheduledByHour[hour].insightsMean?.insightsRounded(to: 2),
-                deliveredBasalUnitsPerHour: deliveredByHour[hour].insightsMean?.insightsRounded(to: 2),
-                automaticBolusUnitsPerHour: (automaticByHour[hour] / t.days).insightsRounded(to: 2)
+                medianMgdL: InsightsMath.percentile(values, 0.5).map { InsightsMath.round($0, 0) },
+                p10MgdL: InsightsMath.percentile(values, 0.1).map { InsightsMath.round($0, 0) },
+                p90MgdL: InsightsMath.percentile(values, 0.9).map { InsightsMath.round($0, 0) },
+                percentBelow70: values.isEmpty ? nil : InsightsMath.percent(values) { $0 < 70 },
+                percentAbove180: values.isEmpty ? nil : InsightsMath.percent(values) { $0 > 180 },
+                scheduledBasalUnitsPerHour: InsightsMath.mean(scheduledByHour[hour]).map { InsightsMath.round($0, 2) },
+                deliveredBasalUnitsPerHour: InsightsMath.mean(deliveredByHour[hour]).map { InsightsMath.round($0, 2) },
+                automaticBolusUnitsPerHour: InsightsMath.round((automaticByHour[hour] / t.days), 2)
             )
         }
     }
@@ -223,12 +223,12 @@ extension TherapyReport {
         let automatic = t.boluses.filter(\.automatic).reduce(0) { $0 + $1.units }
         let grams = t.carbs.reduce(0) { $0 + $1.grams }
         return InsulinSummary(
-            averageTotalDailyDose: ((delivered + manual + automatic) / t.days).insightsRounded(to: 1),
-            averageDailyDeliveredBasal: (delivered / t.days).insightsRounded(to: 1),
-            averageDailyScheduledBasal: (scheduled / t.days).insightsRounded(to: 1),
-            averageDailyManualBolus: (manual / t.days).insightsRounded(to: 1),
-            averageDailyAutomaticBolus: (automatic / t.days).insightsRounded(to: 1),
-            averageDailyCarbsGrams: (grams / t.days).insightsRounded(to: 0)
+            averageTotalDailyDose: InsightsMath.round(((delivered + manual + automatic) / t.days), 1),
+            averageDailyDeliveredBasal: InsightsMath.round((delivered / t.days), 1),
+            averageDailyScheduledBasal: InsightsMath.round((scheduled / t.days), 1),
+            averageDailyManualBolus: InsightsMath.round((manual / t.days), 1),
+            averageDailyAutomaticBolus: InsightsMath.round((automatic / t.days), 1),
+            averageDailyCarbsGrams: InsightsMath.round((grams / t.days), 0)
         )
     }
 
@@ -279,12 +279,12 @@ extension TherapyReport {
             return MealBlock(
                 name: name,
                 meals: meals.count,
-                medianCarbsGrams: meals.map(\.grams).insightsMedian?.insightsRounded(to: 0),
-                medianScheduledCarbRatio: meals.map(\.carbRatio).insightsMedian?.insightsRounded(to: 1),
-                medianStartMgdL: meals.compactMap(\.start).insightsMedian?.insightsRounded(to: 0),
-                medianPeakRiseMgdL: meals.compactMap(\.peakRise).insightsMedian?.insightsRounded(to: 0),
-                medianChangeAfter3hMgdL: meals.compactMap(\.changeAfter3h).insightsMedian?.insightsRounded(to: 0),
-                percentFollowedByLowWithin4h: meals.map(\.lowWithin4h).insightsPercent { $0 }
+                medianCarbsGrams: InsightsMath.median(meals.map(\.grams)).map { InsightsMath.round($0, 0) },
+                medianScheduledCarbRatio: InsightsMath.median(meals.map(\.carbRatio)).map { InsightsMath.round($0, 1) },
+                medianStartMgdL: InsightsMath.median(meals.compactMap(\.start)).map { InsightsMath.round($0, 0) },
+                medianPeakRiseMgdL: InsightsMath.median(meals.compactMap(\.peakRise)).map { InsightsMath.round($0, 0) },
+                medianChangeAfter3hMgdL: InsightsMath.median(meals.compactMap(\.changeAfter3h)).map { InsightsMath.round($0, 0) },
+                percentFollowedByLowWithin4h: InsightsMath.percent(meals.map(\.lowWithin4h)) { $0 }
             )
         }
     }
@@ -307,8 +307,8 @@ extension TherapyReport {
         }
         return CorrectionSummary(
             episodes: observed.count,
-            medianObservedSensitivityMgdLPerUnit: observed.insightsMedian?.insightsRounded(to: 0),
-            medianScheduledSensitivityMgdLPerUnit: scheduled.insightsMedian?.insightsRounded(to: 0)
+            medianObservedSensitivityMgdLPerUnit: InsightsMath.median(observed).map { InsightsMath.round($0, 0) },
+            medianScheduledSensitivityMgdLPerUnit: InsightsMath.median(scheduled).map { InsightsMath.round($0, 0) }
         )
     }
 
@@ -335,14 +335,14 @@ extension TherapyReport {
         }
         return OvernightSummary(
             nights: drifts.count,
-            medianDriftMgdL: drifts.insightsMedian?.insightsRounded(to: 0),
-            medianDeliveredToScheduledBasalPercent: deliveredPercents.insightsMedian?.insightsRounded(to: 0)
+            medianDriftMgdL: InsightsMath.median(drifts).map { InsightsMath.round($0, 0) },
+            medianDeliveredToScheduledBasalPercent: InsightsMath.median(deliveredPercents).map { InsightsMath.round($0, 0) }
         )
     }
 
     private static func settings(_ s: TherapySnapshot) -> Settings {
         func entries(_ schedule: InsightsSchedule<Double>, digits: Int) -> [ScheduleEntry] {
-            schedule.entries.map { ScheduleEntry(start: insightsTimeString(minute: $0.minute), value: $0.value.insightsRounded(to: digits)) }
+            schedule.entries.map { ScheduleEntry(start: insightsTimeString(minute: $0.minute), value: InsightsMath.round($0.value, digits)) }
         }
         return Settings(
             displayGlucoseUnit: s.displayUnit.rawValue,

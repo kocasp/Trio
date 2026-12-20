@@ -184,33 +184,33 @@ extension TimeInterval {
     var insightsHours: Double { self / 3600 }
 }
 
-extension Double {
-    func insightsRounded(to places: Int) -> Double {
+/// Small statistics helpers. Free functions rather than extensions on Array, so nothing in the app module that
+/// compiles these files can make a call ambiguous.
+enum InsightsMath {
+    static func round(_ value: Double, _ places: Int) -> Double {
         let multiplier = pow(10, Double(places))
-        return (self * multiplier).rounded() / multiplier
+        return (value * multiplier).rounded() / multiplier
     }
-}
 
-extension Array where Element == Double {
-    var insightsMean: Double? {
-        isEmpty ? nil : reduce(0, +) / Double(count)
+    static func mean(_ values: [Double]) -> Double? {
+        values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
     }
 
     /// Linearly interpolated percentile of a sorted array
-    func insightsPercentile(_ fraction: Double) -> Double? {
-        guard !isEmpty else { return nil }
-        let position = fraction * Double(count - 1)
+    static func percentile(_ sorted: [Double], _ fraction: Double) -> Double? {
+        guard !sorted.isEmpty else { return nil }
+        let position = fraction * Double(sorted.count - 1)
         let lower = Int(position.rounded(.down))
-        let upper = Swift.min(lower + 1, count - 1)
-        return self[lower] + (self[upper] - self[lower]) * (position - Double(lower))
+        let upper = Swift.min(lower + 1, sorted.count - 1)
+        return sorted[lower] + (sorted[upper] - sorted[lower]) * (position - Double(lower))
     }
 
-    var insightsMedian: Double? { sorted().insightsPercentile(0.5) }
-}
+    static func median(_ values: [Double]) -> Double? {
+        percentile(values.sorted(), 0.5)
+    }
 
-extension Array {
-    func insightsPercent(where predicate: (Element) -> Bool) -> Double {
-        guard !isEmpty else { return 0 }
-        return (Double(filter(predicate).count) / Double(count) * 100).insightsRounded(to: 1)
+    static func percent<T>(_ values: [T], where predicate: (T) -> Bool) -> Double {
+        guard !values.isEmpty else { return 0 }
+        return round(Double(values.filter(predicate).count) / Double(values.count) * 100, 1)
     }
 }

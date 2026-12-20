@@ -192,7 +192,7 @@ public enum BasalAdvisor {
             var s = stats[hourOfDay[basalHour]]
             s.days += 1
             if judged.contains(where: { isLow(cells[$0].clean) }) { s.lowDays += 1 }
-            if judged.allSatisfy({ (cells[$0].clean.insightsMedian ?? 0) > c.highMgdL }) { s.highDays += 1 }
+            if judged.allSatisfy({ (InsightsMath.median(cells[$0].clean) ?? 0) > c.highMgdL }) { s.highDays += 1 }
             let guardHours = (basalHour ... basalHour + 4).filter { cells.indices.contains($0) }
             if guardHours.contains(where: { isLow(cells[$0].all) }) { s.anyLowDays += 1 }
             for hour in [basalHour, basalHour + 1] where delivered.indices.contains(hour) {
@@ -221,7 +221,7 @@ public enum BasalAdvisor {
                 days: block.map(\.days).min() ?? 0,
                 lowDays: block.map(\.lowDays).max() ?? 0,
                 highDays: block.map(\.highDays).max() ?? 0,
-                loopDeliveryPercent: ratios.insightsMean.map { ($0 * 100).rounded() },
+                loopDeliveryPercent: InsightsMath.mean(ratios).map { ($0 * 100).rounded() },
                 glucoseStartHour: (hour + (lag.min() ?? 0)) % 24,
                 glucoseEndHour: (end + (lag.max() ?? 0) - 1) % 24 + 1
             ))
