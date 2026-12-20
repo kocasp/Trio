@@ -185,19 +185,19 @@ extension TimeInterval {
 }
 
 extension Double {
-    func rounded(to places: Int) -> Double {
+    func insightsRounded(to places: Int) -> Double {
         let multiplier = pow(10, Double(places))
         return (self * multiplier).rounded() / multiplier
     }
 }
 
 extension Array where Element == Double {
-    var mean: Double? {
+    var insightsMean: Double? {
         isEmpty ? nil : reduce(0, +) / Double(count)
     }
 
     /// Linearly interpolated percentile of a sorted array
-    func percentile(_ fraction: Double) -> Double? {
+    func insightsPercentile(_ fraction: Double) -> Double? {
         guard !isEmpty else { return nil }
         let position = fraction * Double(count - 1)
         let lower = Int(position.rounded(.down))
@@ -205,12 +205,12 @@ extension Array where Element == Double {
         return self[lower] + (self[upper] - self[lower]) * (position - Double(lower))
     }
 
-    var median: Double? { sorted().percentile(0.5) }
+    var insightsMedian: Double? { sorted().insightsPercentile(0.5) }
 }
 
 extension Array {
-    func percent(where predicate: (Element) -> Bool) -> Double {
+    func insightsPercent(where predicate: (Element) -> Bool) -> Double {
         guard !isEmpty else { return 0 }
-        return (Double(filter(predicate).count) / Double(count) * 100).rounded(to: 1)
+        return (Double(filter(predicate).count) / Double(count) * 100).insightsRounded(to: 1)
     }
 }

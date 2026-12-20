@@ -139,26 +139,26 @@ extension TherapyReport {
         return Period(
             start: t.history.start,
             end: t.history.end,
-            days: t.days.rounded(to: 1),
-            cgmCoveragePercent: expected > 0 ? min(100, Double(t.glucose.count) / expected * 100).rounded(to: 1) : 0
+            days: t.days.insightsRounded(to: 1),
+            cgmCoveragePercent: expected > 0 ? min(100, Double(t.glucose.count) / expected * 100).insightsRounded(to: 1) : 0
         )
     }
 
     private static func glucoseSummary(_ t: InsightsTimeline) -> GlucoseSummary? {
         let values = t.glucose.map(\.mgdL)
-        guard let mean = values.mean else { return nil }
-        let sd = (values.reduce(0) { $0 + pow($1 - mean, 2) } / Double(values.count)).squareRoot()
+        guard let insightsMean = values.insightsMean else { return nil }
+        let sd = (values.reduce(0) { $0 + pow($1 - insightsMean, 2) } / Double(values.count)).squareRoot()
         return GlucoseSummary(
             readings: values.count,
-            meanMgdL: mean.rounded(to: 0),
-            standardDeviationMgdL: sd.rounded(to: 0),
-            coefficientOfVariationPercent: (sd / mean * 100).rounded(to: 1),
-            glucoseManagementIndicatorPercent: (3.31 + 0.02392 * mean).rounded(to: 1),
-            percentBelow54: values.percent { $0 < 54 },
-            percentBelow70: values.percent { $0 < 70 },
-            percentInRange70To180: values.percent { $0 >= 70 && $0 <= 180 },
-            percentAbove180: values.percent { $0 > 180 },
-            percentAbove250: values.percent { $0 > 250 },
+            meanMgdL: insightsMean.insightsRounded(to: 0),
+            standardDeviationMgdL: sd.insightsRounded(to: 0),
+            coefficientOfVariationPercent: (sd / insightsMean * 100).insightsRounded(to: 1),
+            glucoseManagementIndicatorPercent: (3.31 + 0.02392 * insightsMean).insightsRounded(to: 1),
+            percentBelow54: values.insightsPercent { $0 < 54 },
+            percentBelow70: values.insightsPercent { $0 < 70 },
+            percentInRange70To180: values.insightsPercent { $0 >= 70 && $0 <= 180 },
+            percentAbove180: values.insightsPercent { $0 > 180 },
+            percentAbove250: values.insightsPercent { $0 > 250 },
             hypoglycemiaEvents: hypoglycemiaEvents(t.glucose)
         )
     }
@@ -203,14 +203,14 @@ extension TherapyReport {
             let values = glucoseByHour[hour].sorted()
             return HourlyProfile(
                 hour: hour,
-                medianMgdL: values.percentile(0.5)?.rounded(to: 0),
-                p10MgdL: values.percentile(0.1)?.rounded(to: 0),
-                p90MgdL: values.percentile(0.9)?.rounded(to: 0),
-                percentBelow70: values.isEmpty ? nil : values.percent { $0 < 70 },
-                percentAbove180: values.isEmpty ? nil : values.percent { $0 > 180 },
-                scheduledBasalUnitsPerHour: scheduledByHour[hour].mean?.rounded(to: 2),
-                deliveredBasalUnitsPerHour: deliveredByHour[hour].mean?.rounded(to: 2),
-                automaticBolusUnitsPerHour: (automaticByHour[hour] / t.days).rounded(to: 2)
+                medianMgdL: values.insightsPercentile(0.5)?.insightsRounded(to: 0),
+                p10MgdL: values.insightsPercentile(0.1)?.insightsRounded(to: 0),
+                p90MgdL: values.insightsPercentile(0.9)?.insightsRounded(to: 0),
+                percentBelow70: values.isEmpty ? nil : values.insightsPercent { $0 < 70 },
+                percentAbove180: values.isEmpty ? nil : values.insightsPercent { $0 > 180 },
+                scheduledBasalUnitsPerHour: scheduledByHour[hour].insightsMean?.insightsRounded(to: 2),
+                deliveredBasalUnitsPerHour: deliveredByHour[hour].insightsMean?.insightsRounded(to: 2),
+                automaticBolusUnitsPerHour: (automaticByHour[hour] / t.days).insightsRounded(to: 2)
             )
         }
     }
@@ -223,12 +223,12 @@ extension TherapyReport {
         let automatic = t.boluses.filter(\.automatic).reduce(0) { $0 + $1.units }
         let grams = t.carbs.reduce(0) { $0 + $1.grams }
         return InsulinSummary(
-            averageTotalDailyDose: ((delivered + manual + automatic) / t.days).rounded(to: 1),
-            averageDailyDeliveredBasal: (delivered / t.days).rounded(to: 1),
-            averageDailyScheduledBasal: (scheduled / t.days).rounded(to: 1),
-            averageDailyManualBolus: (manual / t.days).rounded(to: 1),
-            averageDailyAutomaticBolus: (automatic / t.days).rounded(to: 1),
-            averageDailyCarbsGrams: (grams / t.days).rounded(to: 0)
+            averageTotalDailyDose: ((delivered + manual + automatic) / t.days).insightsRounded(to: 1),
+            averageDailyDeliveredBasal: (delivered / t.days).insightsRounded(to: 1),
+            averageDailyScheduledBasal: (scheduled / t.days).insightsRounded(to: 1),
+            averageDailyManualBolus: (manual / t.days).insightsRounded(to: 1),
+            averageDailyAutomaticBolus: (automatic / t.days).insightsRounded(to: 1),
+            averageDailyCarbsGrams: (grams / t.days).insightsRounded(to: 0)
         )
     }
 
@@ -279,12 +279,12 @@ extension TherapyReport {
             return MealBlock(
                 name: name,
                 meals: meals.count,
-                medianCarbsGrams: meals.map(\.grams).median?.rounded(to: 0),
-                medianScheduledCarbRatio: meals.map(\.carbRatio).median?.rounded(to: 1),
-                medianStartMgdL: meals.compactMap(\.start).median?.rounded(to: 0),
-                medianPeakRiseMgdL: meals.compactMap(\.peakRise).median?.rounded(to: 0),
-                medianChangeAfter3hMgdL: meals.compactMap(\.changeAfter3h).median?.rounded(to: 0),
-                percentFollowedByLowWithin4h: meals.map(\.lowWithin4h).percent { $0 }
+                medianCarbsGrams: meals.map(\.grams).insightsMedian?.insightsRounded(to: 0),
+                medianScheduledCarbRatio: meals.map(\.carbRatio).insightsMedian?.insightsRounded(to: 1),
+                medianStartMgdL: meals.compactMap(\.start).insightsMedian?.insightsRounded(to: 0),
+                medianPeakRiseMgdL: meals.compactMap(\.peakRise).insightsMedian?.insightsRounded(to: 0),
+                medianChangeAfter3hMgdL: meals.compactMap(\.changeAfter3h).insightsMedian?.insightsRounded(to: 0),
+                percentFollowedByLowWithin4h: meals.map(\.lowWithin4h).insightsPercent { $0 }
             )
         }
     }
@@ -307,8 +307,8 @@ extension TherapyReport {
         }
         return CorrectionSummary(
             episodes: observed.count,
-            medianObservedSensitivityMgdLPerUnit: observed.median?.rounded(to: 0),
-            medianScheduledSensitivityMgdLPerUnit: scheduled.median?.rounded(to: 0)
+            medianObservedSensitivityMgdLPerUnit: observed.insightsMedian?.insightsRounded(to: 0),
+            medianScheduledSensitivityMgdLPerUnit: scheduled.insightsMedian?.insightsRounded(to: 0)
         )
     }
 
@@ -335,14 +335,14 @@ extension TherapyReport {
         }
         return OvernightSummary(
             nights: drifts.count,
-            medianDriftMgdL: drifts.median?.rounded(to: 0),
-            medianDeliveredToScheduledBasalPercent: deliveredPercents.median?.rounded(to: 0)
+            medianDriftMgdL: drifts.insightsMedian?.insightsRounded(to: 0),
+            medianDeliveredToScheduledBasalPercent: deliveredPercents.insightsMedian?.insightsRounded(to: 0)
         )
     }
 
     private static func settings(_ s: TherapySnapshot) -> Settings {
         func entries(_ schedule: InsightsSchedule<Double>, digits: Int) -> [ScheduleEntry] {
-            schedule.entries.map { ScheduleEntry(start: insightsTimeString(minute: $0.minute), value: $0.value.rounded(to: digits)) }
+            schedule.entries.map { ScheduleEntry(start: insightsTimeString(minute: $0.minute), value: $0.value.insightsRounded(to: digits)) }
         }
         return Settings(
             displayGlucoseUnit: s.displayUnit.rawValue,
