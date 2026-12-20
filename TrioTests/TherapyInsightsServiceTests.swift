@@ -49,7 +49,7 @@ import Testing
             sensitivity: [.init(seconds: 0, value: 50)],
             target: [.init(seconds: 0, low: 100, high: 100)]
         )
-        let schedule = try #require(DailySchedule<Double>([.init(minute: 0, value: 0.725), .init(minute: 360, value: 1.0)]))
+        let schedule = try #require(InsightsSchedule<Double>([.init(minute: 0, value: 0.725), .init(minute: 360, value: 1.0)]))
         let updated = BaseTherapyInsightsService.profile(base, replacing: .basal, with: schedule)
         #expect(updated.basal == [.init(seconds: 0, value: Decimal(string: "0.725")!), .init(seconds: 21600, value: 1)])
         #expect(updated.carbRatio == base.carbRatio)

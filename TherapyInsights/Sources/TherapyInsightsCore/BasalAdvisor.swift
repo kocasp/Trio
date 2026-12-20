@@ -81,7 +81,7 @@ public enum BasalAdvisor {
         history: TherapyHistory,
         configuration c: Configuration = Configuration()
     ) -> Advice {
-        let t = Timeline(history: history)
+        let t = InsightsTimeline(history: history)
         let stats = hourStats(t, c)
         let daysAnalyzed = daysWithData(t)
         guard daysAnalyzed >= c.minimumDays else {
@@ -107,7 +107,7 @@ public enum BasalAdvisor {
 
         let schedule = stride(from: 0, to: 1440, by: 30).map { minute in
             ProposedChange.Entry(
-                start: timeString(minute: minute),
+                start: insightsTimeString(minute: minute),
                 value: settings.basal.value(atMinute: minute) * (1 + multipliers[minute / 60])
             )
         }
@@ -116,7 +116,7 @@ public enum BasalAdvisor {
     }
 
     /// Calendar days with at least 70% of the 288 five-minute CGM readings.
-    static func daysWithData(_ t: Timeline) -> Int {
+    static func daysWithData(_ t: InsightsTimeline) -> Int {
         Dictionary(grouping: t.glucose) { t.calendar.startOfDay(for: $0.date) }.values.filter { $0.count >= 202 }.count
     }
 
@@ -138,7 +138,7 @@ public enum BasalAdvisor {
     }
 
     /// Per basal hour of day, the evidence collected over all days.
-    static func hourStats(_ t: Timeline, _ c: Configuration) -> [HourStats] {
+    static func hourStats(_ t: InsightsTimeline, _ c: Configuration) -> [HourStats] {
         let affected = t.mealAffectedSlots()
         let firstDay = t.calendar.startOfDay(for: t.history.start)
 
@@ -167,7 +167,7 @@ public enum BasalAdvisor {
 
         var delivered = [Double](repeating: 0, count: hourCount)
         var scheduled = [Double](repeating: 0, count: hourCount)
-        let slotHours = Timeline.slot.hours
+        let slotHours = InsightsTimeline.slot.insightsHours
         for (index, start) in t.slotStarts.enumerated() where !affected[index] {
             let hour = absoluteHour(start)
             guard delivered.indices.contains(hour) else { continue }
@@ -239,7 +239,7 @@ public enum BasalAdvisor {
                 ? "lows on \(f.lowDays) of \(f.days) days"
                 : "highs on \(f.highDays) of \(f.days) days"
             let loop = f.loopDeliveryPercent.map { ", loop delivered \(Int($0))% of schedule" } ?? ""
-            return "\(timeString(minute: f.startHour * 60))–\(timeString(minute: (f.endHour % 24) * 60)) \(direction) \(percent)% (\(evidence) at \(timeString(minute: f.glucoseStartHour * 60))–\(timeString(minute: (f.glucoseEndHour % 24) * 60))\(loop))"
+            return "\(insightsTimeString(minute: f.startHour * 60))–\(insightsTimeString(minute: (f.endHour % 24) * 60)) \(direction) \(percent)% (\(evidence) at \(insightsTimeString(minute: f.glucoseStartHour * 60))–\(insightsTimeString(minute: (f.glucoseEndHour % 24) * 60))\(loop))"
         }.joined(separator: "; ")
     }
 }

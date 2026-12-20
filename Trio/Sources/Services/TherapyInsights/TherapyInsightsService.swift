@@ -78,8 +78,8 @@ final class BaseTherapyInsightsService: TherapyInsightsService, Injectable {
     }
 
     static func snapshot(of profile: TrioTherapyProfile, pumpSettings: PumpSettings?, units: GlucoseUnits) throws -> TherapySnapshot {
-        func schedule(_ entries: [(Int, Decimal)]) throws -> DailySchedule<Double> {
-            guard let schedule = DailySchedule(entries.map { .init(minute: $0.0 / 60, value: $0.1.doubleValue) }) else {
+        func schedule(_ entries: [(Int, Decimal)]) throws -> InsightsSchedule<Double> {
+            guard let schedule = InsightsSchedule(entries.map { .init(minute: $0.0 / 60, value: $0.1.doubleValue) }) else {
                 throw TherapyInsightsServiceError.invalid(String(localized: "The therapy settings are incomplete."))
             }
             return schedule
@@ -95,7 +95,7 @@ final class BaseTherapyInsightsService: TherapyInsightsService, Injectable {
         )
     }
 
-    private func fetchGlucose(from start: Date, to end: Date) async throws -> [GlucoseReading] {
+    private func fetchGlucose(from start: Date, to end: Date) async throws -> [InsightsGlucoseReading] {
         let context = CoreDataStack.shared.newTaskContext()
         context.name = "TherapyInsights.fetchGlucose"
         let results = try await CoreDataStack.shared.fetchEntitiesAsync(
@@ -109,12 +109,12 @@ final class BaseTherapyInsightsService: TherapyInsightsService, Injectable {
         return await context.perform {
             (results as? [GlucoseStored] ?? []).compactMap { row in
                 guard let date = row.date, row.glucose > 0 else { return nil }
-                return GlucoseReading(date: date, mgdL: Double(row.glucose))
+                return InsightsGlucoseReading(date: date, mgdL: Double(row.glucose))
             }
         }
     }
 
-    private func fetchCarbs(from start: Date, to end: Date) async throws -> [CarbEntry] {
+    private func fetchCarbs(from start: Date, to end: Date) async throws -> [InsightsCarbEntry] {
         let context = CoreDataStack.shared.newTaskContext()
         context.name = "TherapyInsights.fetchCarbs"
         let results = try await CoreDataStack.shared.fetchEntitiesAsync(
@@ -128,7 +128,7 @@ final class BaseTherapyInsightsService: TherapyInsightsService, Injectable {
         return await context.perform {
             (results as? [CarbEntryStored] ?? []).compactMap { row in
                 guard let date = row.date, row.carbs > 0 else { return nil }
-                return CarbEntry(date: date, grams: row.carbs)
+                return InsightsCarbEntry(date: date, grams: row.carbs)
             }
         }
     }
@@ -249,7 +249,7 @@ final class BaseTherapyInsightsService: TherapyInsightsService, Injectable {
         return try await loadHistory(days: Int((snapshot.history.end.timeIntervalSince(snapshot.history.start) / 86400).rounded()))
     }
 
-    static func profile(_ base: TrioTherapyProfile, replacing setting: TherapySetting, with schedule: DailySchedule<Double>) -> TrioTherapyProfile {
+    static func profile(_ base: TrioTherapyProfile, replacing setting: InsightsSetting, with schedule: InsightsSchedule<Double>) -> TrioTherapyProfile {
         let entries = schedule.entries.map { TherapyScheduleEntry(seconds: $0.minute * 60, value: Decimal($0.value).rounded(scale: 3)) }
         return TrioTherapyProfile(
             name: base.name,

@@ -65,7 +65,7 @@ final class BasalAdvisorTests: XCTestCase {
             days: 14,
             glucose: { _, minute in (14 * 60 ..< 17 * 60).contains(minute) ? 220 : 115 },
             insulin: Fixture.tempBasals(days: 14, fromHour: 12, toHour: 17, rate: 1.6),
-            carbs: (0 ..< 14).map { CarbEntry(date: Fixture.date(day: $0, hour: 13, minute: 30), grams: 60) }
+            carbs: (0 ..< 14).map { InsightsCarbEntry(date: Fixture.date(day: $0, hour: 13, minute: 30), grams: 60) }
         )
         XCTAssertNil(BasalAdvisor.advise(history: history).change)
     }
@@ -144,12 +144,12 @@ extension BasalAdvisorTests {
         calendar.timeZone = TimeZone(identifier: "Europe/Warsaw")!
         let start = calendar.date(from: DateComponents(year: 2026, month: 10, day: 18))!
         let end = calendar.date(from: DateComponents(year: 2026, month: 11, day: 1))!
-        var readings: [GlucoseReading] = []
+        var readings: [InsightsGlucoseReading] = []
         var date = start
         while date < end {
             let hour = calendar.component(.hour, from: date)
             let day = calendar.component(.day, from: date)
-            readings.append(GlucoseReading(date: date, mgdL: hour == 3 && day % 3 == 0 ? 60 : 110))
+            readings.append(InsightsGlucoseReading(date: date, mgdL: hour == 3 && day % 3 == 0 ? 60 : 110))
             date = date.addingTimeInterval(300)
         }
         let history = TherapyHistory(start: start, end: end, glucose: readings, insulin: [], carbs: [], settings: Fixture.settings(), calendar: calendar)

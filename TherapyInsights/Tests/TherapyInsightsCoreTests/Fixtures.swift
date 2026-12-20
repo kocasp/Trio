@@ -14,11 +14,11 @@ enum Fixture {
         calendar.date(byAdding: DateComponents(day: day, hour: hour, minute: minute), to: firstDay)!
     }
 
-    static func schedule(_ value: Double) -> DailySchedule<Double> {
-        DailySchedule([.init(minute: 0, value: value)])!
+    static func schedule(_ value: Double) -> InsightsSchedule<Double> {
+        InsightsSchedule([.init(minute: 0, value: value)])!
     }
 
-    static func settings(basal: DailySchedule<Double> = schedule(1.0), maximumBasal: Double? = 3) -> TherapySnapshot {
+    static func settings(basal: InsightsSchedule<Double> = schedule(1.0), maximumBasal: Double? = 3) -> TherapySnapshot {
         TherapySnapshot(
             basal: basal,
             insulinSensitivity: schedule(50),
@@ -36,13 +36,13 @@ enum Fixture {
         settings: TherapySnapshot = settings(),
         glucose: (Int, Int) -> Double?,
         insulin: [InsulinEvent] = [],
-        carbs: [CarbEntry] = []
+        carbs: [InsightsCarbEntry] = []
     ) -> TherapyHistory {
-        var readings: [GlucoseReading] = []
+        var readings: [InsightsGlucoseReading] = []
         for day in 0 ..< days {
             for minute in stride(from: 0, to: 1440, by: 5) {
                 if let value = glucose(day, minute) {
-                    readings.append(GlucoseReading(date: date(day: day, hour: 0, minute: minute), mgdL: value))
+                    readings.append(InsightsGlucoseReading(date: date(day: day, hour: 0, minute: minute), mgdL: value))
                 }
             }
         }

@@ -3,7 +3,7 @@ import Foundation
 /// The person-facing wording of Therapy Insights results.
 enum TherapyInsightsText {
     static func time(_ minute: Int) -> String {
-        timeString(minute: minute % 1440)
+        insightsTimeString(minute: minute % 1440)
     }
 
     static func hours(_ start: Int, _ end: Int) -> String {
@@ -15,7 +15,7 @@ enum TherapyInsightsText {
         return value > 0 ? "+\(value)%" : "\(value)%"
     }
 
-    static func value(_ value: Double, setting: TherapySetting, unit: GlucoseUnit) -> String {
+    static func value(_ value: Double, setting: InsightsSetting, unit: GlucoseUnit) -> String {
         switch setting {
         case .basal:
             return String(localized: "\(value.formatted(.number.precision(.fractionLength(0 ... 3)))) U/hr")
@@ -34,7 +34,7 @@ enum TherapyInsightsText {
         return "\(value.formatted(.number.precision(.fractionLength(digits)))) \(unit.rawValue)"
     }
 
-    static func title(_ setting: TherapySetting) -> String {
+    static func title(_ setting: InsightsSetting) -> String {
         switch setting {
         case .basal: return String(localized: "Basal Rates")
         case .insulinSensitivity: return String(localized: "Insulin Sensitivities")

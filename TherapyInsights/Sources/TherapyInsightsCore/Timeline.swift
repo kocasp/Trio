@@ -1,13 +1,13 @@
 import Foundation
 
 /// The history cut into 5-minute slots, with lookups shared by the report and the basal advisor.
-struct Timeline {
-    static let slot: TimeInterval = .minutes(5)
+struct InsightsTimeline {
+    static let slot: TimeInterval = .insightsMinutes(5)
 
     let history: TherapyHistory
-    let glucose: [GlucoseReading]
+    let glucose: [InsightsGlucoseReading]
     let boluses: [(date: Date, units: Double, automatic: Bool)]
-    let carbs: [CarbEntry]
+    let carbs: [InsightsCarbEntry]
     let slotStarts: [Date]
     /// Scheduled basal at each slot's midpoint
     let scheduledBasal: [Double]
@@ -15,7 +15,7 @@ struct Timeline {
     let deliveredBasal: [Double]
 
     var calendar: Calendar { history.calendar }
-    var days: Double { max(history.end.timeIntervalSince(history.start) / .days(1), 1.0 / 24) }
+    var days: Double { max(history.end.timeIntervalSince(history.start) / .insightsDays(1), 1.0 / 24) }
 
     init(history: TherapyHistory) {
         self.history = history
@@ -79,7 +79,7 @@ struct Timeline {
         return lower ..< max(lower, upper)
     }
 
-    func glucose(near date: Date, tolerance: TimeInterval = .minutes(10)) -> Double? {
+    func glucose(near date: Date, tolerance: TimeInterval = .insightsMinutes(10)) -> Double? {
         var low = 0, high = glucose.count
         while low < high {
             let mid = (low + high) / 2
@@ -95,7 +95,7 @@ struct Timeline {
         glucose.filter { $0.date >= start && $0.date <= end }.map(\.mgdL)
     }
 
-    func carbs(from start: Date, to end: Date) -> [CarbEntry] {
+    func carbs(from start: Date, to end: Date) -> [InsightsCarbEntry] {
         carbs.filter { $0.date >= start && $0.date <= end }
     }
 
@@ -105,12 +105,12 @@ struct Timeline {
 
     /// Units delivered as basal minus units scheduled over the window
     func basalDeviationUnits(from start: Date, to end: Date) -> Double {
-        slotIndices(from: start, to: end).reduce(0) { $0 + (deliveredBasal[$1] - scheduledBasal[$1]) * Self.slot.hours }
+        slotIndices(from: start, to: end).reduce(0) { $0 + (deliveredBasal[$1] - scheduledBasal[$1]) * Self.slot.insightsHours }
     }
 
     /// Slots within `after` of a meal or a manual bolus (and `before` ahead of one, for pre-boluses): glucose there
     /// says more about carb ratio and boluses than about basal.
-    func mealAffectedSlots(before: TimeInterval = .minutes(30), after: TimeInterval = .hours(4)) -> [Bool] {
+    func mealAffectedSlots(before: TimeInterval = .insightsMinutes(30), after: TimeInterval = .insightsHours(4)) -> [Bool] {
         var affected = [Bool](repeating: false, count: slotStarts.count)
         let events = carbs.filter { $0.grams >= 5 }.map(\.date) + boluses.filter { !$0.automatic && $0.units >= 0.3 }.map(\.date)
         for date in events {

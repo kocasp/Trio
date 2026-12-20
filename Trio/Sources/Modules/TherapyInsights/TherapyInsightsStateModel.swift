@@ -6,7 +6,7 @@ import Swinject
 struct TherapyInsightsChangeLogEntry: Codable, Identifiable, Equatable {
     var id = UUID()
     var date: Date
-    var setting: TherapySetting
+    var setting: InsightsSetting
     var source: ProposedChange.Source?
     var reason: String?
     var previous: [ProposedChange.Entry]
@@ -33,9 +33,9 @@ enum TherapyInsightsChangeLog {
     }
 }
 
-extension DailySchedule where Value == Double {
+extension InsightsSchedule where Value == Double {
     var proposedEntries: [ProposedChange.Entry] {
-        entries.map { .init(start: timeString(minute: $0.minute), value: $0.value) }
+        entries.map { .init(start: insightsTimeString(minute: $0.minute), value: $0.value) }
     }
 }
 

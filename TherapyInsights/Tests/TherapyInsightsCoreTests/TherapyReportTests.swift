@@ -11,7 +11,7 @@ final class TherapyReportTests: XCTestCase {
                 .bolus(date: Fixture.date(day: 0, hour: 8), units: 4, automatic: false),
                 .bolus(date: Fixture.date(day: 0, hour: 9), units: 0.5, automatic: true)
             ],
-            carbs: [CarbEntry(date: Fixture.date(day: 0, hour: 8), grams: 40)]
+            carbs: [InsightsCarbEntry(date: Fixture.date(day: 0, hour: 8), grams: 40)]
         )
 
         let report = TherapyReport(history: history)

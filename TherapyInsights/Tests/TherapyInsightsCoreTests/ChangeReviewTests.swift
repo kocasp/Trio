@@ -2,7 +2,7 @@ import XCTest
 @testable import TherapyInsightsCore
 
 final class ChangeReviewTests: XCTestCase {
-    let settings = Fixture.settings(basal: DailySchedule([.init(minute: 0, value: 0.8), .init(minute: 360, value: 1.0)])!, maximumBasal: 2)
+    let settings = Fixture.settings(basal: InsightsSchedule([.init(minute: 0, value: 0.8), .init(minute: 360, value: 1.0)])!, maximumBasal: 2)
 
     func basal(_ entries: [(String, Double)]) -> ProposedChange {
         ProposedChange(setting: .basal, reason: nil, schedule: entries.map { .init(start: $0.0, value: $0.1) }, source: .ai)
@@ -61,7 +61,7 @@ final class ChangeReviewTests: XCTestCase {
     }
 
     func testTooManyEntriesForThePump() {
-        let entries = stride(from: 0, to: 1440, by: 30).map { (timeString(minute: $0), $0 % 60 == 0 ? 0.8 : 0.85) }
+        let entries = stride(from: 0, to: 1440, by: 30).map { (insightsTimeString(minute: $0), $0 % 60 == 0 ? 0.8 : 0.85) }
         let pump = PumpConstraints(maximumBasalScheduleEntries: 24)
         XCTAssertEqual(ChangeReview(change: basal(entries), settings: settings, pump: pump).problem, .tooManyEntries(maximum: 24))
     }

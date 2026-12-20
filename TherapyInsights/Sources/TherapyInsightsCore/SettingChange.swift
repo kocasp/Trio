@@ -1,6 +1,6 @@
 import Foundation
 
-public enum TherapySetting: String, Codable, CaseIterable, Sendable {
+public enum InsightsSetting: String, Codable, CaseIterable, Sendable {
     case basal
     case insulinSensitivity
     case carbRatio
@@ -26,13 +26,13 @@ public struct ProposedChange: Codable, Equatable, Sendable {
         case ai
     }
 
-    public var setting: TherapySetting
+    public var setting: InsightsSetting
     public var reason: String?
     /// The complete schedule for the whole day
     public var schedule: [Entry]
     public var source: Source?
 
-    public init(setting: TherapySetting, reason: String?, schedule: [Entry], source: Source?) {
+    public init(setting: InsightsSetting, reason: String?, schedule: [Entry], source: Source?) {
         self.setting = setting
         self.reason = reason
         self.schedule = schedule
@@ -77,7 +77,7 @@ public struct ChangeReview: Equatable, Sendable {
     public let rows: [Row]
     public let problem: ReviewProblem?
     /// The schedule to save, after rounding to what the pump and Trio accept
-    public let newSchedule: DailySchedule<Double>?
+    public let newSchedule: InsightsSchedule<Double>?
 
     public var canApply: Bool { problem == nil && newSchedule != nil }
 
@@ -97,7 +97,7 @@ public struct ChangeReview: Equatable, Sendable {
             return
         }
 
-        let rows = DailySchedule.boundaries(current, proposed).map {
+        let rows = InsightsSchedule.boundaries(current, proposed).map {
             Row(minute: $0, current: current.value(atMinute: $0), proposed: proposed.value(atMinute: $0))
         }
         self.rows = rows
@@ -105,8 +105,8 @@ public struct ChangeReview: Equatable, Sendable {
         newSchedule = problem == nil ? proposed.coalesced() : nil
     }
 
-    private static func parse(_ change: ProposedChange, rounding: (Double) -> Double) -> DailySchedule<Double>? {
-        var entries: [DailySchedule<Double>.Entry] = []
+    private static func parse(_ change: ProposedChange, rounding: (Double) -> Double) -> InsightsSchedule<Double>? {
+        var entries: [InsightsSchedule<Double>.Entry] = []
         for entry in change.schedule {
             let parts = entry.start.split(separator: ":").compactMap { Int($0) }
             guard parts.count == 2, (0 ..< 24).contains(parts[0]), [0, 30].contains(parts[1]),
@@ -114,10 +114,10 @@ public struct ChangeReview: Equatable, Sendable {
             else { return nil }
             entries.append(.init(minute: parts[0] * 60 + parts[1], value: rounding(entry.value)))
         }
-        return DailySchedule(entries)
+        return InsightsSchedule(entries)
     }
 
-    static func round(_ value: Double, setting: TherapySetting, pump: PumpConstraints) -> Double {
+    static func round(_ value: Double, setting: InsightsSetting, pump: PumpConstraints) -> Double {
         switch setting {
         case .basal:
             if let rates = pump.supportedBasalRates?.filter({ $0 > 0 }), !rates.isEmpty {
@@ -130,9 +130,9 @@ public struct ChangeReview: Equatable, Sendable {
     }
 
     private static func check(
-        _ proposed: DailySchedule<Double>,
+        _ proposed: InsightsSchedule<Double>,
         rows: [Row],
-        setting: TherapySetting,
+        setting: InsightsSetting,
         settings: TherapySnapshot,
         pump: PumpConstraints,
         limits: SafetyLimits
@@ -167,7 +167,7 @@ public struct ChangeReview: Equatable, Sendable {
 }
 
 public extension TherapySnapshot {
-    func schedule(for setting: TherapySetting) -> DailySchedule<Double> {
+    func schedule(for setting: InsightsSetting) -> InsightsSchedule<Double> {
         switch setting {
         case .basal: return basal
         case .insulinSensitivity: return insulinSensitivity
@@ -177,7 +177,7 @@ public extension TherapySnapshot {
     }
 
     /// The settings with a reviewed change applied, to check what the next change would be compared with.
-    func applying(_ setting: TherapySetting, _ schedule: DailySchedule<Double>) -> TherapySnapshot {
+    func applying(_ setting: InsightsSetting, _ schedule: InsightsSchedule<Double>) -> TherapySnapshot {
         var copy = self
         switch setting {
         case .basal: copy.basal = schedule

@@ -108,7 +108,7 @@ public struct TherapyReport: Codable, Equatable, Sendable {
     }
 }
 
-public func timeString(minute: Int) -> String {
+public func insightsTimeString(minute: Int) -> String {
     String(format: "%02d:%02d", minute / 60, minute % 60)
 }
 
@@ -116,12 +116,12 @@ public func timeString(minute: Int) -> String {
 
 public extension TherapyReport {
     init(history: TherapyHistory) {
-        self.init(timeline: Timeline(history: history))
+        self.init(timeline: InsightsTimeline(history: history))
     }
 }
 
 extension TherapyReport {
-    init(timeline t: Timeline) {
+    init(timeline t: InsightsTimeline) {
         self.init(
             period: Self.period(t),
             glucose: Self.glucoseSummary(t),
@@ -134,8 +134,8 @@ extension TherapyReport {
         )
     }
 
-    private static func period(_ t: Timeline) -> Period {
-        let expected = t.history.end.timeIntervalSince(t.history.start) / Timeline.slot
+    private static func period(_ t: InsightsTimeline) -> Period {
+        let expected = t.history.end.timeIntervalSince(t.history.start) / InsightsTimeline.slot
         return Period(
             start: t.history.start,
             end: t.history.end,
@@ -144,7 +144,7 @@ extension TherapyReport {
         )
     }
 
-    private static func glucoseSummary(_ t: Timeline) -> GlucoseSummary? {
+    private static func glucoseSummary(_ t: InsightsTimeline) -> GlucoseSummary? {
         let values = t.glucose.map(\.mgdL)
         guard let mean = values.mean else { return nil }
         let sd = (values.reduce(0) { $0 + pow($1 - mean, 2) } / Double(values.count)).squareRoot()
@@ -163,16 +163,16 @@ extension TherapyReport {
         )
     }
 
-    static func hypoglycemiaEvents(_ glucose: [GlucoseReading]) -> Int {
+    static func hypoglycemiaEvents(_ glucose: [InsightsGlucoseReading]) -> Int {
         var events = 0
         var runStart: Date?
         var previous: Date?
         var counted = false
         for reading in glucose {
-            if let previous, reading.date.timeIntervalSince(previous) > .minutes(15) { runStart = nil }
+            if let previous, reading.date.timeIntervalSince(previous) > .insightsMinutes(15) { runStart = nil }
             if reading.mgdL < 70 {
                 if runStart == nil { runStart = reading.date; counted = false }
-                if let start = runStart, !counted, reading.date.timeIntervalSince(start) >= .minutes(15) {
+                if let start = runStart, !counted, reading.date.timeIntervalSince(start) >= .insightsMinutes(15) {
                     events += 1
                     counted = true
                 }
@@ -184,7 +184,7 @@ extension TherapyReport {
         return events
     }
 
-    private static func hourlyProfiles(_ t: Timeline) -> [HourlyProfile] {
+    private static func hourlyProfiles(_ t: InsightsTimeline) -> [HourlyProfile] {
         var glucoseByHour = [[Double]](repeating: [], count: 24)
         for reading in t.glucose { glucoseByHour[t.calendar.component(.hour, from: reading.date)].append(reading.mgdL) }
 
@@ -215,8 +215,8 @@ extension TherapyReport {
         }
     }
 
-    private static func insulinSummary(_ t: Timeline) -> InsulinSummary {
-        let hours = Timeline.slot.hours
+    private static func insulinSummary(_ t: InsightsTimeline) -> InsulinSummary {
+        let hours = InsightsTimeline.slot.insightsHours
         let delivered = t.deliveredBasal.reduce(0) { $0 + $1 * hours }
         let scheduled = t.scheduledBasal.reduce(0) { $0 + $1 * hours }
         let manual = t.boluses.filter { !$0.automatic }.reduce(0) { $0 + $1.units }
@@ -243,7 +243,7 @@ extension TherapyReport {
         }
     }
 
-    private static func mealBlocks(_ t: Timeline) -> [MealBlock] {
+    private static func mealBlocks(_ t: InsightsTimeline) -> [MealBlock] {
         struct Meal {
             var grams: Double
             var carbRatio: Double
@@ -258,18 +258,18 @@ extension TherapyReport {
         for entry in t.carbs where entry.grams >= 10 {
             defer { previousMeal = entry.date }
             // Entries shortly after another meal are part of it
-            if let previousMeal, entry.date.timeIntervalSince(previousMeal) < .hours(1) { continue }
-            let grams = t.carbs(from: entry.date, to: entry.date.addingTimeInterval(.hours(1) - 1)).reduce(0) { $0 + $1.grams }
+            if let previousMeal, entry.date.timeIntervalSince(previousMeal) < .insightsHours(1) { continue }
+            let grams = t.carbs(from: entry.date, to: entry.date.addingTimeInterval(.insightsHours(1) - 1)).reduce(0) { $0 + $1.grams }
             let start = t.glucose(near: entry.date)
-            let window = t.glucose(from: entry.date, to: entry.date.addingTimeInterval(.hours(3)))
-            let after3h = t.glucose(near: entry.date.addingTimeInterval(.hours(3)))
+            let window = t.glucose(from: entry.date, to: entry.date.addingTimeInterval(.insightsHours(3)))
+            let after3h = t.glucose(near: entry.date.addingTimeInterval(.insightsHours(3)))
             let meal = Meal(
                 grams: grams,
                 carbRatio: t.history.settings.carbRatio.value(at: entry.date, calendar: t.calendar),
                 start: start,
                 peakRise: start.flatMap { s in window.max().map { $0 - s } },
                 changeAfter3h: start.flatMap { s in after3h.map { $0 - s } },
-                lowWithin4h: t.glucose(from: entry.date, to: entry.date.addingTimeInterval(.hours(4))).contains { $0 < 70 }
+                lowWithin4h: t.glucose(from: entry.date, to: entry.date.addingTimeInterval(.insightsHours(4))).contains { $0 < 70 }
             )
             byBlock[mealBlockName(hour: t.calendar.component(.hour, from: entry.date)), default: []].append(meal)
         }
@@ -289,13 +289,13 @@ extension TherapyReport {
         }
     }
 
-    private static func correctionSummary(_ t: Timeline) -> CorrectionSummary {
+    private static func correctionSummary(_ t: InsightsTimeline) -> CorrectionSummary {
         var observed: [Double] = []
         var scheduled: [Double] = []
         for bolus in t.boluses where !bolus.automatic && bolus.units >= 0.5 {
-            let end = bolus.date.addingTimeInterval(.hours(4))
+            let end = bolus.date.addingTimeInterval(.insightsHours(4))
             guard end <= t.history.end,
-                  t.carbs(from: bolus.date.addingTimeInterval(.hours(-1)), to: end).isEmpty,
+                  t.carbs(from: bolus.date.addingTimeInterval(.insightsHours(-1)), to: end).isEmpty,
                   let startGlucose = t.glucose(near: bolus.date), startGlucose >= 150,
                   let endGlucose = t.glucose(near: end)
             else { continue }
@@ -312,10 +312,10 @@ extension TherapyReport {
         )
     }
 
-    private static func overnightSummary(_ t: Timeline) -> OvernightSummary {
+    private static func overnightSummary(_ t: InsightsTimeline) -> OvernightSummary {
         var drifts: [Double] = []
         var deliveredPercents: [Double] = []
-        let hours = Timeline.slot.hours
+        let hours = InsightsTimeline.slot.insightsHours
         var day = t.calendar.startOfDay(for: t.history.start)
         while day < t.history.end {
             defer { day = t.calendar.date(byAdding: .day, value: 1, to: day) ?? t.history.end }
@@ -341,8 +341,8 @@ extension TherapyReport {
     }
 
     private static func settings(_ s: TherapySnapshot) -> Settings {
-        func entries(_ schedule: DailySchedule<Double>, digits: Int) -> [ScheduleEntry] {
-            schedule.entries.map { ScheduleEntry(start: timeString(minute: $0.minute), value: $0.value.rounded(to: digits)) }
+        func entries(_ schedule: InsightsSchedule<Double>, digits: Int) -> [ScheduleEntry] {
+            schedule.entries.map { ScheduleEntry(start: insightsTimeString(minute: $0.minute), value: $0.value.rounded(to: digits)) }
         }
         return Settings(
             displayGlucoseUnit: s.displayUnit.rawValue,

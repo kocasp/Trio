@@ -3,7 +3,7 @@ import Foundation
 // All glucose values in this module are mg/dL, insulin in U, basal in U/h, carbs in g.
 // The app converts to and from the person's display unit at the edges.
 
-public struct GlucoseReading: Equatable, Sendable {
+public struct InsightsGlucoseReading: Equatable, Sendable {
     public var date: Date
     public var mgdL: Double
 
@@ -13,7 +13,7 @@ public struct GlucoseReading: Equatable, Sendable {
     }
 }
 
-public struct CarbEntry: Equatable, Sendable {
+public struct InsightsCarbEntry: Equatable, Sendable {
     public var date: Date
     public var grams: Double
 
@@ -55,7 +55,7 @@ public enum GlucoseUnit: String, Codable, Sendable {
 }
 
 /// A value that repeats every day, changing at given minutes after midnight.
-public struct DailySchedule<Value: Equatable & Sendable>: Equatable, Sendable {
+public struct InsightsSchedule<Value: Equatable & Sendable>: Equatable, Sendable {
     public struct Entry: Equatable, Sendable {
         /// Minutes after midnight, 0..<1440
         public var minute: Int
@@ -91,38 +91,38 @@ public struct DailySchedule<Value: Equatable & Sendable>: Equatable, Sendable {
     }
 
     /// The same schedule with adjacent equal values merged.
-    public func coalesced() -> DailySchedule<Value> {
+    public func coalesced() -> InsightsSchedule<Value> {
         var merged: [Entry] = []
         for entry in entries where merged.last?.value != entry.value {
             merged.append(entry)
         }
-        return DailySchedule(merged)!
+        return InsightsSchedule(merged)!
     }
 
     /// Every boundary of either schedule, so two schedules can be compared time by time.
-    public static func boundaries(_ a: DailySchedule, _ b: DailySchedule) -> [Int] {
+    public static func boundaries(_ a: InsightsSchedule, _ b: InsightsSchedule) -> [Int] {
         Array(Set(a.entries.map(\.minute) + b.entries.map(\.minute))).sorted()
     }
 }
 
 /// The therapy settings the analysis reads and a proposal can change.
 public struct TherapySnapshot: Equatable, Sendable {
-    public var basal: DailySchedule<Double>
+    public var basal: InsightsSchedule<Double>
     /// mg/dL per U
-    public var insulinSensitivity: DailySchedule<Double>
+    public var insulinSensitivity: InsightsSchedule<Double>
     /// g per U
-    public var carbRatio: DailySchedule<Double>
+    public var carbRatio: InsightsSchedule<Double>
     /// mg/dL; Trio has one target per time of day
-    public var target: DailySchedule<Double>
+    public var target: InsightsSchedule<Double>
     public var maximumBasal: Double?
     public var maximumBolus: Double?
     public var displayUnit: GlucoseUnit
 
     public init(
-        basal: DailySchedule<Double>,
-        insulinSensitivity: DailySchedule<Double>,
-        carbRatio: DailySchedule<Double>,
-        target: DailySchedule<Double>,
+        basal: InsightsSchedule<Double>,
+        insulinSensitivity: InsightsSchedule<Double>,
+        carbRatio: InsightsSchedule<Double>,
+        target: InsightsSchedule<Double>,
         maximumBasal: Double?,
         maximumBolus: Double?,
         displayUnit: GlucoseUnit
@@ -152,18 +152,18 @@ public struct PumpConstraints: Equatable, Sendable {
 public struct TherapyHistory: Sendable {
     public var start: Date
     public var end: Date
-    public var glucose: [GlucoseReading]
+    public var glucose: [InsightsGlucoseReading]
     public var insulin: [InsulinEvent]
-    public var carbs: [CarbEntry]
+    public var carbs: [InsightsCarbEntry]
     public var settings: TherapySnapshot
     public var calendar: Calendar
 
     public init(
         start: Date,
         end: Date,
-        glucose: [GlucoseReading],
+        glucose: [InsightsGlucoseReading],
         insulin: [InsulinEvent],
-        carbs: [CarbEntry],
+        carbs: [InsightsCarbEntry],
         settings: TherapySnapshot,
         calendar: Calendar = .current
     ) {
@@ -178,10 +178,10 @@ public struct TherapyHistory: Sendable {
 }
 
 extension TimeInterval {
-    static func minutes(_ value: Double) -> TimeInterval { value * 60 }
-    static func hours(_ value: Double) -> TimeInterval { value * 3600 }
-    static func days(_ value: Double) -> TimeInterval { value * 86400 }
-    var hours: Double { self / 3600 }
+    static func insightsMinutes(_ value: Double) -> TimeInterval { value * 60 }
+    static func insightsHours(_ value: Double) -> TimeInterval { value * 3600 }
+    static func insightsDays(_ value: Double) -> TimeInterval { value * 86400 }
+    var insightsHours: Double { self / 3600 }
 }
 
 extension Double {
