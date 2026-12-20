@@ -146,14 +146,14 @@ extension TherapyReport {
 
     private static func glucoseSummary(_ t: InsightsTimeline) -> GlucoseSummary? {
         let values = t.glucose.map(\.mgdL)
-        guard let insightsMean = values.insightsMean else { return nil }
-        let sd = (values.reduce(0) { $0 + pow($1 - insightsMean, 2) } / Double(values.count)).squareRoot()
+        guard let mean = values.insightsMean else { return nil }
+        let sd = (values.reduce(0) { $0 + pow($1 - mean, 2) } / Double(values.count)).squareRoot()
         return GlucoseSummary(
             readings: values.count,
-            meanMgdL: insightsMean.insightsRounded(to: 0),
+            meanMgdL: mean.insightsRounded(to: 0),
             standardDeviationMgdL: sd.insightsRounded(to: 0),
-            coefficientOfVariationPercent: (sd / insightsMean * 100).insightsRounded(to: 1),
-            glucoseManagementIndicatorPercent: (3.31 + 0.02392 * insightsMean).insightsRounded(to: 1),
+            coefficientOfVariationPercent: (sd / mean * 100).insightsRounded(to: 1),
+            glucoseManagementIndicatorPercent: (3.31 + 0.02392 * mean).insightsRounded(to: 1),
             percentBelow54: values.insightsPercent { $0 < 54 },
             percentBelow70: values.insightsPercent { $0 < 70 },
             percentInRange70To180: values.insightsPercent { $0 >= 70 && $0 <= 180 },
