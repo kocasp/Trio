@@ -145,7 +145,7 @@ extension TherapyReport {
     }
 
     private static func glucoseSummary(_ t: InsightsTimeline) -> GlucoseSummary? {
-        let values = t.glucose.map(\.mgdL)
+        let values: [Double] = t.glucose.map { $0.mgdL }
         guard let mean = values.insightsMean else { return nil }
         let sd = (values.reduce(0) { $0 + pow($1 - mean, 2) } / Double(values.count)).squareRoot()
         return GlucoseSummary(
