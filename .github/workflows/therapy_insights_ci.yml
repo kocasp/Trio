@@ -1,0 +1,114 @@
+name: Therapy Insights CI
+run-name: Therapy Insights CI (${{ github.ref_name }})
+
+# Builds the app and runs the Therapy Insights tests on this fork's custom branch.
+# Uses no secrets and uploads nothing: it only checks that the code compiles and the tests pass.
+on:
+  push:
+    branches: [custom]
+  workflow_dispatch:
+
+concurrency:
+  group: therapy-insights-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: TherapyInsights package (swift test)
+    runs-on: xcode-27
+    steps:
+      - name: Select Xcode version
+        run: sudo xcode-select -s /Applications/Xcode_27.0.app/Contents/Developer
+      - uses: actions/checkout@v5
+      - name: swift test
+        run: swift test --package-path TherapyInsights
+
+  app:
+    name: Build Trio and run Therapy Insights tests
+    runs-on: xcode-27
+    env:
+      DESTINATION: "platform=iOS Simulator,name=iPhone 17,OS=27.0"
+    steps:
+      - name: Select Xcode version
+        run: sudo xcode-select -s /Applications/Xcode_27.0.app/Contents/Developer
+
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          submodules: recursive
+
+      - name: Capture submodule state for cache key
+        run: git submodule status --recursive | awk '{print $1, $2}' > .submodule-status
+
+      - name: Restore DerivedData
+        id: dd-restore
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/Library/Developer/Xcode/DerivedData
+          key: ${{ runner.os }}-ti-xcode27.0-dd-${{ hashFiles('**/Package.resolved', '.submodule-status') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-ti-xcode27.0-dd-${{ hashFiles('**/Package.resolved', '.submodule-status') }}-
+            ${{ runner.os }}-ti-xcode27.0-dd-
+
+      - name: Resolve Swift packages
+        run: |
+          xcodebuild -resolvePackageDependencies -workspace Trio.xcworkspace -scheme "Trio Tests" \
+            -onlyUsePackageVersionsFromResolvedFile
+
+      - name: Build for testing
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -workspace Trio.xcworkspace \
+            -scheme "Trio Tests" \
+            -destination "$DESTINATION" \
+            -onlyUsePackageVersionsFromResolvedFile \
+            -disableAutomaticPackageResolution \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            -quiet \
+            COMPILATION_CACHE_ENABLE_CACHING=YES \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            2>&1 | tee xcodebuild-build.log
+
+      - name: Surface build errors
+        if: always()
+        run: |
+          grep -nE "error:|Undefined symbol|The following build commands failed|BUILD FAILED" xcodebuild-build.log | tail -n 80 || echo "no errors"
+
+      - name: Show files SwiftFormat changed
+        if: always()
+        run: git status --porcelain -- . ':(exclude).submodule-status' ':(exclude)*.log' && git diff --stat
+
+      - name: Save DerivedData
+        if: always() && steps.dd-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ~/Library/Developer/Xcode/DerivedData
+          key: ${{ runner.os }}-ti-xcode27.0-dd-${{ hashFiles('**/Package.resolved', '.submodule-status') }}-${{ github.sha }}
+
+      - name: Run Therapy Insights tests
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -workspace Trio.xcworkspace \
+            -scheme "Trio Tests" \
+            -destination "$DESTINATION" \
+            -only-testing:TrioTests/TherapyInsightsServiceTests \
+            -only-testing:TrioTests/ContainerResolutionTests \
+            -parallel-testing-enabled NO \
+            2>&1 | tee xcodebuild.log
+
+      - name: Upload logs
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: logs
+          path: |
+            xcodebuild-build.log
+            xcodebuild.log
+          if-no-files-found: ignore

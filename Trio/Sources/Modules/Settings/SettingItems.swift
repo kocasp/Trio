@@ -41,6 +41,11 @@ struct FilteredSettingItem: Identifiable {
 
 enum SettingItems {
     static let trioConfig = [
+        SettingItem(
+            title: String(localized: "My Algorithm", comment: "Therapy Insights menu item in the Settings main view."),
+            view: .therapyInsights,
+            searchContents: ["Therapy Insights", "Basal analysis"]
+        ),
         SettingItem(title: String(localized: "Devices", comment: "Devices menu item in the Settings main view."), view: .devices),
         SettingItem(
             title: String(localized: "Therapy", comment: "Therapy menu item in the Settings main view."),

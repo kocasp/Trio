@@ -414340,6 +414340,426 @@
           }
         }
       }
+    },
+    "%@ U/hr" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ j/h"
+          }
+        }
+      }
+    },
+    "%@ g/U" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ g/j"
+          }
+        }
+      }
+    },
+    "Lows between %@ on %lld of %lld days, not explained by meals or boluses." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hipoglikemie w godzinach %@ w %lld z %lld dni, niewyjaśnione posiłkami ani bolusami."
+          }
+        }
+      }
+    },
+    "High between %@ on %lld of %lld days without meals or boluses." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wysoka glikemia w godzinach %@ w %lld z %lld dni, bez posiłków i bolusów."
+          }
+        }
+      }
+    },
+    "The loop delivered %lld%% of the scheduled basal at these hours." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pętla podawała w tych godzinach %lld%% zaplanowanej dawki podstawowej."
+          }
+        }
+      }
+    },
+    "%@ is outside Trio's limits." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ jest poza limitami Trio."
+          }
+        }
+      }
+    },
+    "%@ U/hr is above your max basal rate of %@ U/hr." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ j/h przekracza Twoją maksymalną dawkę podstawową %@ j/h."
+          }
+        }
+      }
+    },
+    "The pump accepts at most %lld entries." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pompa przyjmuje najwyżej %lld pozycji."
+          }
+        }
+      }
+    },
+    "Changes the value at %@ by more than %lld%%. Only small steps can be applied from here." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmienia wartość o godz. %@ o więcej niż %lld%%. Tutaj można wprowadzać tylko małe kroki."
+          }
+        }
+      }
+    },
+    "Undo the change from %@" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cofnięcie zmiany z %@"
+          }
+        }
+      }
+    },
+    "Only data since your last basal change on %@ is used." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uwzględniane są tylko dane od ostatniej zmiany bazy (%@)."
+          }
+        }
+      }
+    },
+    "Not enough data yet: %lld days with full CGM data, 7 are needed." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za mało danych: %lld dni z pełnymi danymi CGM, potrzeba 7."
+          }
+        }
+      }
+    },
+    "%lld days with full CGM data analyzed." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeanalizowano %lld dni z pełnymi danymi CGM."
+          }
+        }
+      }
+    },
+    "Proposed %@" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proponowane: %@"
+          }
+        }
+      }
+    },
+    "Your settings already match this proposal." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje ustawienia już odpowiadają tej propozycji."
+          }
+        }
+      }
+    },
+    "The proposal has invalid values and cannot be applied." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propozycja zawiera nieprawidłowe wartości i nie może zostać zastosowana."
+          }
+        }
+      }
+    },
+    "Lower basal" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obniż bazę"
+          }
+        }
+      }
+    },
+    "Raise basal" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podnieś bazę"
+          }
+        }
+      }
+    },
+    "This change cannot be applied as proposed. Analyze again." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tej zmiany nie można zastosować w tej postaci. Przeanalizuj ponownie."
+          }
+        }
+      }
+    },
+    "The therapy settings are incomplete." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawienia terapii są niekompletne."
+          }
+        }
+      }
+    },
+    "The new basal rates were sent to the pump and are active now." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe dawki podstawowe zostały wysłane do pompy i już obowiązują."
+          }
+        }
+      }
+    },
+    "The new settings are active now." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe ustawienia już obowiązują."
+          }
+        }
+      }
+    },
+    "This change cannot be undone from here. Edit the settings in Therapy instead." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tej zmiany nie można tu cofnąć. Zmień ustawienia w sekcji Terapia."
+          }
+        }
+      }
+    },
+    "My Algorithm" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mój algorytm"
+          }
+        }
+      }
+    },
+    "Suggestions come from your own data and are limited to small steps. They do not replace advice from your diabetes care team. Nothing changes until you confirm it." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propozycje wynikają z Twoich danych i są ograniczone do małych kroków. Nie zastępują porady Twojego zespołu diabetologicznego. Nic się nie zmieni bez Twojego potwierdzenia."
+          }
+        }
+      }
+    },
+    "Apply these basal rates?" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastosować te dawki podstawowe?"
+          }
+        }
+      }
+    },
+    "Apply" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastosuj"
+          }
+        }
+      }
+    },
+    "The new schedule is sent to the pump and used by the loop right away. You can undo it below." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowy harmonogram zostanie wysłany do pompy i od razu użyty przez pętlę. Możesz go cofnąć poniżej."
+          }
+        }
+      }
+    },
+    "Undo this change?" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cofnąć tę zmianę?"
+          }
+        }
+      }
+    },
+    "Undo" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cofnij"
+          }
+        }
+      }
+    },
+    "The previous values are restored, if they are still within the limits." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poprzednie wartości zostaną przywrócone, jeśli nadal mieszczą się w limitach."
+          }
+        }
+      }
+    },
+    "Analyze the last" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analizuj ostatnie"
+          }
+        }
+      }
+    },
+    "Analyze basal rates" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analizuj dawki podstawowe"
+          }
+        }
+      }
+    },
+    "Basal analysis" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analiza bazy"
+          }
+        }
+      }
+    },
+    "Looks for lows and highs that repeat at the same time of day and are not explained by meals or boluses. Basal is judged by glucose 1–2 hours later, because that is when it acts." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szuka hipo- i hiperglikemii powtarzających się o tej samej porze, niewyjaśnionych posiłkami ani bolusami. Baza jest oceniana po glikemii 1–2 godziny później, bo wtedy działa."
+          }
+        }
+      }
+    },
+    "No basal change needed. No lows or highs repeat at the same time of day." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmiana bazy nie jest potrzebna. Żadne niedocukrzenia ani wysokie cukry nie powtarzają się o tej samej porze."
+          }
+        }
+      }
+    },
+    "What the data shows" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co pokazują dane"
+          }
+        }
+      }
+    },
+    "Apply…" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastosuj…"
+          }
+        }
+      }
+    },
+    "Undone" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cofnięto"
+          }
+        }
+      }
+    },
+    "Undo…" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cofnij…"
+          }
+        }
+      }
+    },
+    "Applied changes" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastosowane zmiany"
+          }
+        }
+      }
+    },
+    "Therapy Insights" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analiza terapii"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

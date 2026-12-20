@@ -38,6 +38,7 @@ enum Screen: Identifiable, Hashable {
     case shortcutsConfig
     case devices
     case therapySettings
+    case therapyInsights
     case algorithmSettings
     case featureSettings
     case notificationSettings
@@ -157,6 +158,8 @@ extension Screen {
             DevicesView(resolver: resolver, state: Settings.StateModel())
         case .therapySettings:
             TherapySettingsView(resolver: resolver, state: Settings.StateModel())
+        case .therapyInsights:
+            TherapyInsightsView(resolver: resolver)
         case .algorithmSettings:
             AlgorithmSettings(resolver: resolver, state: Settings.StateModel())
         case .featureSettings:
