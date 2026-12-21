@@ -59,10 +59,35 @@ extension InsightsSchedule where Value == Double {
     var log: [TherapyInsightsChangeLogEntry] = TherapyInsightsChangeLog.load()
     var lastAppliedMessage: String?
 
-    @ObservationIgnored private let service: TherapyInsightsService
+    /// The algorithm settings the level choice covers, as they are now
+    var activityValues: LoopActivityValues?
+    var maxIOB: Decimal?
+    var levelMessage: String?
 
-    init(service: TherapyInsightsService) {
+    @ObservationIgnored private let service: TherapyInsightsService
+    @ObservationIgnored private let settingsManager: SettingsManager?
+
+    init(service: TherapyInsightsService, settingsManager: SettingsManager?) {
         self.service = service
+        self.settingsManager = settingsManager
+        refreshAlgorithm()
+    }
+
+    var activityLevel: LoopActivityLevel? { activityValues.flatMap(LoopActivityLevel.matching) }
+
+    func refreshAlgorithm() {
+        guard let preferences = settingsManager?.preferences else { return }
+        activityValues = LoopActivityValues(preferences)
+        maxIOB = preferences.maxIOB
+    }
+
+    /// Sets the algorithm settings of `level`, the person having confirmed the comparison.
+    func applyLevel(_ level: LoopActivityLevel) {
+        guard let settingsManager else { return }
+        settingsManager.preferences = level.values.applied(to: settingsManager.preferences)
+        refreshAlgorithm()
+        levelMessage = String(localized: "\(level.title) is active now. The loop uses it from its next run.")
+        info(.settings, "My Algorithm: loop activity set to \(level.rawValue)")
     }
 
     var displayUnit: GlucoseUnit { snapshot?.history.settings.displayUnit ?? .mgdL }

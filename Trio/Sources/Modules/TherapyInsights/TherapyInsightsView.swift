@@ -1,14 +1,19 @@
 import SwiftUI
 import Swinject
 
-/// "My Algorithm": analysis of recurring lows and highs with proposed setting changes the person can apply or dismiss.
+/// "My Algorithm": the few choices that matter, in plain words. How actively the loop works, basal suggestions from
+/// the person's own data, and the therapy settings, with the detailed settings one tap away.
 struct TherapyInsightsView: View {
     @State private var model: TherapyInsightsStateModel
     @State private var confirmingApply = false
     @State private var confirmingUndo: TherapyInsightsChangeLogEntry?
+    @State private var proposedLevel: LoopActivityLevel?
 
     init(resolver: Resolver) {
-        _model = State(initialValue: TherapyInsightsStateModel(service: resolver.resolve(TherapyInsightsService.self)!))
+        _model = State(initialValue: TherapyInsightsStateModel(
+            service: resolver.resolve(TherapyInsightsService.self)!,
+            settingsManager: resolver.resolve(SettingsManager.self)
+        ))
     }
 
     init(model: TherapyInsightsStateModel) {
@@ -17,7 +22,8 @@ struct TherapyInsightsView: View {
 
     var body: some View {
         List {
-            analysisSection
+            loopSection
+            basalSection
             if let advice = model.advice {
                 resultSection(advice)
             }
@@ -30,6 +36,7 @@ struct TherapyInsightsView: View {
             if let error = model.errorMessage {
                 Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange) }
             }
+            therapySection
             historySection
             Section {
                 Text(
@@ -42,6 +49,15 @@ struct TherapyInsightsView: View {
         .navigationTitle(String(localized: "My Algorithm"))
         .navigationBarTitleDisplayMode(.inline)
         .disabled(model.phase == .applying)
+        .onAppear { model.refreshAlgorithm() }
+        .sheet(item: $proposedLevel) { level in
+            LevelComparisonSheet(level: level, current: model.activityValues) {
+                model.applyLevel(level)
+                proposedLevel = nil
+            } cancel: {
+                proposedLevel = nil
+            }
+        }
         .confirmationDialog(
             String(localized: "Apply these basal rates?"),
             isPresented: $confirmingApply,
@@ -65,9 +81,64 @@ struct TherapyInsightsView: View {
         }
     }
 
-    // MARK: Sections
+    // MARK: How actively the loop works
 
-    private var analysisSection: some View {
+    private var loopSection: some View {
+        Section {
+            HStack(spacing: 8) {
+                ForEach(LoopActivityLevel.allCases) { level in
+                    let selected = model.activityLevel == level
+                    Button {
+                        if !selected { proposedLevel = level }
+                    } label: {
+                        Text(level.title)
+                            .font(.subheadline.weight(selected ? .semibold : .regular))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(selected ? Color.accentColor : Color.secondary.opacity(0.12), in: .rect(cornerRadius: 10))
+                            .foregroundStyle(selected ? Color.white : Color.primary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+            .padding(.vertical, 4)
+
+            if let level = model.activityLevel {
+                Text(level.summary).font(.subheadline).foregroundStyle(.secondary)
+            } else if model.activityValues != nil {
+                Label(
+                    String(localized: "Your settings were set by hand and match none of the levels. Choosing a level replaces them; you can always fine-tune them in Advanced."),
+                    systemImage: "slider.horizontal.3"
+                )
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            }
+
+            if let maxIOB = model.maxIOB, maxIOB == 0 {
+                NavigationLink(value: Screen.unitsAndLimits) {
+                    Label(
+                        String(localized: "Max IOB is 0 U, so the loop cannot give any microbolus or basal above your schedule. Set it in Units and Limits."),
+                        systemImage: "exclamationmark.triangle.fill"
+                    )
+                    .font(.subheadline)
+                    .foregroundStyle(.orange)
+                }
+            }
+            if let message = model.levelMessage {
+                Label(message, systemImage: "checkmark.circle.fill").font(.subheadline).foregroundStyle(.green)
+            }
+            NavigationLink(value: Screen.algorithmSettings) {
+                Label(String(localized: "Advanced algorithm settings"), systemImage: "gearshape.2")
+            }
+        } header: {
+            Text("How actively the loop works")
+        }
+    }
+
+    // MARK: Basal suggestions
+
+    private var basalSection: some View {
         Section {
             Picker(String(localized: "Analyze the last"), selection: $model.days) {
                 ForEach(TherapyInsightsStateModel.dayOptions, id: \.self) { days in
@@ -135,7 +206,7 @@ struct TherapyInsightsView: View {
         Section {
             ForEach(review.rows, id: \.minute) { row in
                 HStack {
-                    Text(TherapyInsightsText.time(row.minute)).monospacedDigit()
+                    Text(TherapyInsightsText.time(row.minute))
                     Spacer()
                     Text(TherapyInsightsText.value(row.current, setting: review.change.setting, unit: model.displayUnit))
                         .foregroundStyle(.secondary)
@@ -170,6 +241,29 @@ struct TherapyInsightsView: View {
         }
     }
 
+    // MARK: Therapy settings
+
+    private var therapySection: some View {
+        Section {
+            NavigationLink(value: Screen.basalProfileEditor) {
+                Label(String(localized: "Basal Rates"), systemImage: "chart.bar.xaxis")
+            }
+            NavigationLink(value: Screen.isfEditor) {
+                Label(String(localized: "Insulin Sensitivities"), systemImage: "arrow.down.forward")
+            }
+            NavigationLink(value: Screen.crEditor) {
+                Label(String(localized: "Carb Ratios"), systemImage: "fork.knife")
+            }
+            NavigationLink(value: Screen.targetsEditor) {
+                Label(String(localized: "Glucose Targets"), systemImage: "target")
+            }
+        } header: {
+            Text("Therapy settings")
+        }
+    }
+
+    // MARK: History
+
     @ViewBuilder private var historySection: some View {
         if !model.log.isEmpty {
             Section {
@@ -198,5 +292,57 @@ struct TherapyInsightsView: View {
                 Text("Applied changes")
             }
         }
+    }
+}
+
+/// What changes when the person picks a level, before anything is saved.
+private struct LevelComparisonSheet: View {
+    let level: LoopActivityLevel
+    let current: LoopActivityValues?
+    let apply: () -> Void
+    let cancel: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Text(level.summary)
+                }
+                if let current {
+                    Section {
+                        ForEach(level.values.rows(comparedTo: current)) { row in
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(row.label).font(.subheadline)
+                                HStack {
+                                    Text(row.current).foregroundStyle(.secondary)
+                                    if row.isChanged {
+                                        Image(systemName: "arrow.right").font(.caption).foregroundStyle(.secondary)
+                                        Text(row.proposed).bold()
+                                    } else {
+                                        Text("(no change)").font(.caption).foregroundStyle(.secondary)
+                                    }
+                                }
+                                .monospacedDigit()
+                            }
+                        }
+                    } header: {
+                        Text("Now → after the change")
+                    } footer: {
+                        Text("Max IOB, Dynamic ISF and all safety limits stay as they are.")
+                    }
+                }
+            }
+            .navigationTitle(level.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(String(localized: "Cancel"), action: cancel)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String(localized: "Apply"), action: apply).bold()
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
     }
 }

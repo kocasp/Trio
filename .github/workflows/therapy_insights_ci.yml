@@ -86,9 +86,26 @@ jobs:
             -scheme "Trio Tests" \
             -destination "$DESTINATION" \
             -only-testing:TrioTests/TherapyInsightsServiceTests \
+            -only-testing:TrioTests/TherapyInsightsScreenshotTests \
+            -testLanguage pl -testRegion PL \
             -only-testing:TrioTests/ContainerResolutionTests \
             -parallel-testing-enabled NO \
             2>&1 | tee xcodebuild.log
+
+      - name: Collect screenshots
+        if: always()
+        run: |
+          mkdir -p screenshots
+          find ~/Library/Developer/CoreSimulator/Devices -name 'MyAlgorithm-*.png' -exec cp {} screenshots/ \; 2>/dev/null || true
+          ls -la screenshots
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: screenshots
+          path: screenshots
+          if-no-files-found: ignore
 
       - name: Upload logs
         if: failure()

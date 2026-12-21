@@ -414760,6 +414760,246 @@
           }
         }
       }
+    },
+    "Microboluses (SMB) at any time" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrobolusy (SMB) w każdej chwili"
+          }
+        }
+      }
+    },
+    "Microboluses after meals" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrobolusy po posiłkach"
+          }
+        }
+      }
+    },
+    "Correct unannounced meals (UAM)" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korekta niezgłoszonych posiłków (UAM)"
+          }
+        }
+      }
+    },
+    "Largest microbolus (as minutes of basal)" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Największy mikrobolus (w minutach bazy)"
+          }
+        }
+      }
+    },
+    "Largest microbolus without carbs (UAM)" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Największy mikrobolus bez węglowodanów (UAM)"
+          }
+        }
+      }
+    },
+    "Share of the needed insulin given at once" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Część potrzebnej insuliny podawana naraz"
+          }
+        }
+      }
+    },
+    "Sensitivity adjustment range (autosens)" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakres dostosowania wrażliwości (autosens)"
+          }
+        }
+      }
+    },
+    "Cautious" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostrożnie"
+          }
+        }
+      }
+    },
+    "Balanced" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrównoważenie"
+          }
+        }
+      }
+    },
+    "Microboluses only after meals you enter. Unannounced meals are not corrected. Autosens adjusts sensitivity only a little. Good for a start." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrobolusy tylko po wpisanych posiłkach. Niezgłoszone posiłki nie są korygowane. Autosens dostosowuje wrażliwość tylko trochę. Dobre na początek."
+          }
+        }
+      }
+    },
+    "Microboluses at any time and correction of unannounced meals, with Trio's standard limits. Good for most people." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrobolusy w każdej chwili i korekta niezgłoszonych posiłków, przy standardowych limitach Trio. Dobre dla większości osób."
+          }
+        }
+      }
+    },
+    "Like Balanced, but microboluses can be twice as large, so rises after meals are corrected faster. Choose it only once Balanced works well for you." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak Zrównoważenie, ale mikrobolusy mogą być dwa razy większe, więc wzrosty po posiłkach są korygowane szybciej. Wybierz dopiero, gdy Zrównoważenie dobrze u Ciebie działa."
+          }
+        }
+      }
+    },
+    "%@ is active now. The loop uses it from its next run." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poziom „%@” jest aktywny. Pętla użyje go przy następnym cyklu."
+          }
+        }
+      }
+    },
+    "Your settings were set by hand and match none of the levels. Choosing a level replaces them; you can always fine-tune them in Advanced." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje ustawienia zostały zmienione ręcznie i nie pasują do żadnego poziomu. Wybór poziomu je zastąpi. Zawsze możesz je dopracować w ustawieniach zaawansowanych."
+          }
+        }
+      }
+    },
+    "Max IOB is 0 U, so the loop cannot give any microbolus or basal above your schedule. Set it in Units and Limits." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maks. IOB wynosi 0 j, więc pętla nie poda żadnego mikrobolusa ani bazy ponad harmonogram. Ustaw je w sekcji Jednostki i limity."
+          }
+        }
+      }
+    },
+    "Advanced algorithm settings" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaawansowane ustawienia algorytmu"
+          }
+        }
+      }
+    },
+    "How actively the loop works" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak aktywnie działa pętla"
+          }
+        }
+      }
+    },
+    "Therapy settings" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawienia terapii"
+          }
+        }
+      }
+    },
+    "(no change)" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(bez zmian)"
+          }
+        }
+      }
+    },
+    "Now → after the change" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teraz → po zmianie"
+          }
+        }
+      }
+    },
+    "Max IOB, Dynamic ISF and all safety limits stay as they are." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maks. IOB, Dynamic ISF i wszystkie limity bezpieczeństwa pozostają bez zmian."
+          }
+        }
+      }
+    },
+    "Proactive" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktywnie"
+          }
+        }
+      }
+    },
+    "Turned on" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włączone"
+          }
+        }
+      }
+    },
+    "Turned off" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłączone"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

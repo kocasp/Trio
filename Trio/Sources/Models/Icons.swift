@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 
 enum Icon_: String, CaseIterable, Identifiable {
+    case insightsLoop
     case trioBlack
     case liqglass
     case trioWhiteShadow
@@ -21,7 +22,7 @@ enum Icon_: String, CaseIterable, Identifiable {
     static let primary: Icon_ = {
         let icons = Bundle.main.object(forInfoDictionaryKey: "CFBundleIcons") as? [String: Any]
         let name = (icons?["CFBundlePrimaryIcon"] as? [String: Any])?["CFBundleIconName"] as? String
-        return name.flatMap(Icon_.init(rawValue:)) ?? .trioBlack
+        return name.flatMap(Icon_.init(rawValue:)) ?? .insightsLoop
     }()
 }
 
