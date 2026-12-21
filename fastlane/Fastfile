@@ -195,19 +195,14 @@ platform :ios do
       end
     end
 
-    # Profiles made before Trio used Time Sensitive Notifications lack them. Enable the capability on the app's
-    # identifier and regenerate only its profile; the certificate stays.
+    # Profiles made before Trio used Time Sensitive Notifications lack them. Apple's API cannot enable the capability, so
+    # it is checked by hand on the identifier; this regenerates only the app's profile, and the certificate stays.
     has_time_sensitive = lambda do
       profile = FastlaneCore::ProvisioningProfile.parse(ENV["sigh_#{BUNDLE_ID}_appstore_profile-path"])
       profile.dig("Entitlements", "com.apple.developer.usernotifications.time-sensitive") == true
     end
     unless has_time_sensitive.call
       UI.important("Regenerating the #{BUNDLE_ID} profile with Time Sensitive Notifications")
-      time_sensitive = Spaceship::ConnectAPI::BundleIdCapability::Type::USERNOTIFICATIONS_TIMESENSITIVE
-      identifier = Spaceship::ConnectAPI::BundleId.find(BUNDLE_ID)
-      unless identifier.get_capabilities.map(&:capability_type).include?(time_sensitive)
-        identifier.create_capability(time_sensitive)
-      end
       match(
         type: "appstore",
         force: true,
@@ -215,7 +210,11 @@ platform :ios do
         git_basic_authorization: Base64.strict_encode64("#{GITHUB_REPOSITORY_OWNER}:#{GH_PAT}"),
         app_identifier: [BUNDLE_ID]
       )
-      UI.user_error!("The new #{BUNDLE_ID} profile still lacks Time Sensitive Notifications") unless has_time_sensitive.call
+      unless has_time_sensitive.call
+        message = "Enable Time Sensitive Notifications for the Trio identifier on developer.apple.com, then run the build again."
+        $stdout.puts "::error::\u274C #{message}"
+        UI.user_error!(message)
+      end
     end
 
     mapping = Actions.lane_context[
