@@ -26,6 +26,7 @@ jobs:
   app:
     name: Build Trio and run Therapy Insights tests
     runs-on: xcode-27
+    timeout-minutes: 75
     env:
       DESTINATION: "platform=iOS Simulator,name=iPhone 17,OS=27.0"
     steps:
@@ -86,11 +87,33 @@ jobs:
             -scheme "Trio Tests" \
             -destination "$DESTINATION" \
             -only-testing:TrioTests/TherapyInsightsServiceTests \
-            -only-testing:TrioTests/TherapyInsightsScreenshotTests \
-            -testLanguage pl -testRegion PL \
             -only-testing:TrioTests/ContainerResolutionTests \
             -parallel-testing-enabled NO \
             2>&1 | tee xcodebuild.log
+
+      # Apart from the other tests, which start the whole app. A watchdog records where a stuck run hangs and ends it,
+      # so the logs and any finished screenshots are still collected.
+      - name: Render screenshots
+        run: |
+          set -o pipefail
+          (
+            sleep 480
+            sample Trio 5 -file hang-sample.txt || true
+            pkill -9 -x xcodebuild || true
+          ) >/dev/null 2>&1 &
+          WATCHDOG=$!
+          RC=0
+          xcodebuild test-without-building \
+            -workspace Trio.xcworkspace \
+            -scheme "Trio Tests" \
+            -destination "$DESTINATION" \
+            -only-testing:TrioTests/TherapyInsightsScreenshotTests \
+            -testLanguage pl -testRegion PL \
+            -parallel-testing-enabled NO \
+            > screenshots.log 2>&1 || RC=$?
+          kill $WATCHDOG 2>/dev/null || true
+          tail -n 60 screenshots.log
+          exit $RC
 
       - name: Collect screenshots
         if: always()
@@ -115,4 +138,6 @@ jobs:
           path: |
             xcodebuild-build.log
             xcodebuild.log
+            screenshots.log
+            hang-sample.txt
           if-no-files-found: ignore
