@@ -51,6 +51,7 @@ jobs:
             -onlyUsePackageVersionsFromResolvedFile
 
       - name: Build for testing
+        id: build
         run: |
           set -o pipefail
           xcodebuild build-for-testing \
@@ -81,39 +82,25 @@ jobs:
 
       - name: Run Therapy Insights tests
         run: |
-          set -o pipefail
-          xcodebuild test-without-building \
+          .github/scripts/run_simulator_tests.sh tests 14 \
             -workspace Trio.xcworkspace \
             -scheme "Trio Tests" \
             -destination "$DESTINATION" \
             -only-testing:TrioTests/TherapyInsightsServiceTests \
             -only-testing:TrioTests/ContainerResolutionTests \
-            -parallel-testing-enabled NO \
-            2>&1 | tee xcodebuild.log
+            -parallel-testing-enabled NO
 
-      # Apart from the other tests, which start the whole app. A watchdog records where a stuck run hangs and ends it,
-      # so the logs and any finished screenshots are still collected.
+      # Apart from the other tests, which start the whole app; also when those fail, so both results are known.
       - name: Render screenshots
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
-          set -o pipefail
-          (
-            sleep 480
-            sample Trio 5 -file hang-sample.txt || true
-            pkill -9 -x xcodebuild || true
-          ) >/dev/null 2>&1 &
-          WATCHDOG=$!
-          RC=0
-          xcodebuild test-without-building \
+          .github/scripts/run_simulator_tests.sh screenshots 9 \
             -workspace Trio.xcworkspace \
             -scheme "Trio Tests" \
             -destination "$DESTINATION" \
             -only-testing:TrioTests/TherapyInsightsScreenshotTests \
             -testLanguage pl -testRegion PL \
-            -parallel-testing-enabled NO \
-            > screenshots.log 2>&1 || RC=$?
-          kill $WATCHDOG 2>/dev/null || true
-          tail -n 60 screenshots.log
-          exit $RC
+            -parallel-testing-enabled NO
 
       - name: Collect screenshots
         if: always()
@@ -131,13 +118,12 @@ jobs:
           if-no-files-found: ignore
 
       - name: Upload logs
-        if: failure()
+        if: always()
         uses: actions/upload-artifact@v6
         with:
           name: logs
           path: |
             xcodebuild-build.log
-            xcodebuild.log
-            screenshots.log
-            hang-sample.txt
+            tests-*
+            screenshots-*
           if-no-files-found: ignore
