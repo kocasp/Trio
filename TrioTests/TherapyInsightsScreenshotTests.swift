@@ -54,24 +54,49 @@ import UIKit
         return TherapyInsightsSnapshot(history: history, profile: profile, pump: PumpConstraints(supportedBasalRates: rates, maximumBasalScheduleEntries: 48))
     }
 
-    private func render<V: View>(_ view: V, name: String, height: CGFloat = 2400) throws -> URL {
-        let controller = UIHostingController(rootView: view)
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: height))
-        window.rootViewController = controller
+    /// The scene of the app hosting the tests; a window outside a scene draws nothing.
+    private func windowScene() async throws -> UIWindowScene {
+        for _ in 0 ..< 100 {
+            if let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first { return scene }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        return try #require(nil as UIWindowScene?, "No window scene connected")
+    }
+
+    /// Different colors in a small copy of the image; a blank image has one.
+    private func distinctColors(_ image: UIImage) throws -> Int {
+        let width = 100, height = 200
+        var pixels = [UInt32](repeating: 0, count: width * height)
+        let source = try #require(image.cgImage)
+        try pixels.withUnsafeMutableBytes { buffer in
+            let context = try #require(CGContext(
+                data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ))
+            context.draw(source, in: CGRect(x: 0, y: 0, width: width, height: height))
+        }
+        return Set(pixels).count
+    }
+
+    private func render<V: View>(_ view: V, name: String, height: CGFloat) async throws {
+        let window = UIWindow(windowScene: try await windowScene())
+        window.frame = CGRect(x: 0, y: 0, width: 402, height: height)
+        window.backgroundColor = .systemBackground
+        window.rootViewController = UIHostingController(rootView: view)
         window.makeKeyAndVisible()
-        controller.view.setNeedsLayout()
-        controller.view.layoutIfNeeded()
-        RunLoop.main.run(until: Date().addingTimeInterval(1.5))
+        defer { window.isHidden = true }
+        try await Task.sleep(for: .seconds(2))
+        window.layoutIfNeeded()
         let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
             window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
         }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("MyAlgorithm-\(name).png")
         try #require(image.pngData()).write(to: url)
         print("SCREENSHOT \(url.path)")
-        return url
+        #expect(try distinctColors(image) > 20, "The screenshot is blank")
     }
 
-    @Test("Screen with a basal proposal") func screenWithProposal() throws {
+    @Test("Screen with a basal proposal") func screenWithProposal() async throws {
         let model = TherapyInsightsStateModel(service: SampleService(), settingsManager: nil)
         let snapshot = sampleSnapshot()
         model.snapshot = snapshot
@@ -81,16 +106,23 @@ import UIKit
         model.advice = advice
         model.review = advice.change.map { ChangeReview(change: $0, settings: snapshot.history.settings, pump: snapshot.pump) }
         #expect(model.review?.canApply == true)
-        _ = try render(NavigationStack { TherapyInsightsView(model: model) }, name: "proposal")
+        try await render(NavigationStack { TherapyInsightsView(model: model) }, name: "proposal", height: 1900)
     }
 
-    @Test("Screen before any analysis, settings set by hand") func screenEmpty() throws {
+    @Test("Screen before any analysis, settings set by hand") func screenEmpty() async throws {
         let model = TherapyInsightsStateModel(service: SampleService(), settingsManager: nil)
         var custom = LoopActivityLevel.balanced.values
         custom.maxSMBBasalMinutes = 45
         model.activityValues = custom
         model.maxIOB = 3
-        _ = try render(NavigationStack { TherapyInsightsView(model: model) }, name: "empty", height: 1400)
+        try await render(NavigationStack { TherapyInsightsView(model: model) }, name: "empty", height: 1200)
+    }
+
+    @Test("Level comparison sheet") func levelSheet() async throws {
+        let sheet = LevelComparisonSheet(
+            level: .balanced, current: LoopActivityLevel.cautious.values, apply: {}, cancel: {}
+        )
+        try await render(sheet, name: "level", height: 1000)
     }
 
     @Test("Level comparison") func levelComparison() throws {

@@ -296,7 +296,7 @@ struct TherapyInsightsView: View {
 }
 
 /// What changes when the person picks a level, before anything is saved.
-private struct LevelComparisonSheet: View {
+struct LevelComparisonSheet: View {
     let level: LoopActivityLevel
     let current: LoopActivityValues?
     let apply: () -> Void
