@@ -32,6 +32,12 @@ final class BasalAdvisorTests: XCTestCase {
         XCTAssertEqual(schedule.value(atMinute: 150), 0.9, accuracy: 0.0001)
         XCTAssertEqual(schedule.value(atMinute: 180), 1.0)
         XCTAssertEqual(schedule.entries.count, 3)
+
+        // Shown as three blocks of the day, not 48 half hours
+        XCTAssertEqual(review.rows.count, 48)
+        XCTAssertEqual(review.blocks.map(\.row.minute), [0, 60, 180])
+        XCTAssertEqual(review.blocks.map(\.endMinute), [60, 180, 1440])
+        XCTAssertEqual(review.blocks.map(\.row.isChanged), [false, true, false])
     }
 
     func testFrequentLowsTakeABiggerStep() throws {

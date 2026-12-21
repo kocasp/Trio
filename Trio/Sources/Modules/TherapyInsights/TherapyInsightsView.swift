@@ -93,6 +93,9 @@ struct TherapyInsightsView: View {
                     } label: {
                         Text(level.title)
                             .font(.subheadline.weight(selected ? .semibold : .regular))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .padding(.horizontal, 6)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
                             .background(selected ? Color.accentColor : Color.secondary.opacity(0.12), in: .rect(cornerRadius: 10))
@@ -204,9 +207,10 @@ struct TherapyInsightsView: View {
 
     @ViewBuilder private func reviewSection(_ review: ChangeReview) -> some View {
         Section {
-            ForEach(review.rows, id: \.minute) { row in
+            ForEach(review.blocks, id: \.row.minute) { block in
+                let row = block.row
                 HStack {
-                    Text(TherapyInsightsText.time(row.minute))
+                    Text("\(TherapyInsightsText.time(row.minute))–\(TherapyInsightsText.time(block.endMinute))")
                     Spacer()
                     Text(TherapyInsightsText.value(row.current, setting: review.change.setting, unit: model.displayUnit))
                         .foregroundStyle(.secondary)

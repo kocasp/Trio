@@ -81,6 +81,23 @@ public struct ChangeReview: Equatable, Sendable {
 
     public var canApply: Bool { problem == nil && newSchedule != nil }
 
+    /// Consecutive rows with the same current and proposed values as one block of the day.
+    public struct Block: Equatable, Sendable {
+        public var row: Row
+        /// Minutes after midnight; 1440 at the end of the day
+        public var endMinute: Int
+    }
+
+    public var blocks: [Block] {
+        var blocks: [Block] = []
+        for row in rows {
+            if let last = blocks.last, last.row.current == row.current, last.row.proposed == row.proposed { continue }
+            if !blocks.isEmpty { blocks[blocks.count - 1].endMinute = row.minute }
+            blocks.append(Block(row: row, endMinute: 1440))
+        }
+        return blocks
+    }
+
     public init(
         change: ProposedChange,
         settings: TherapySnapshot,
