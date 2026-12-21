@@ -37,18 +37,12 @@ jobs:
           fetch-depth: 1
           submodules: recursive
 
-      - name: Capture submodule state for cache key
-        run: git submodule status --recursive | awk '{print $1, $2}' > .submodule-status
-
-      - name: Restore DerivedData
-        id: dd-restore
-        uses: actions/cache/restore@v5
-        with:
-          path: ~/Library/Developer/Xcode/DerivedData
-          key: ${{ runner.os }}-ti-xcode27.0-dd-${{ hashFiles('**/Package.resolved', '.submodule-status') }}-${{ github.sha }}
-          restore-keys: |
-            ${{ runner.os }}-ti-xcode27.0-dd-${{ hashFiles('**/Package.resolved', '.submodule-status') }}-
-            ${{ runner.os }}-ti-xcode27.0-dd-
+      - name: Free disk space
+        run: |
+          df -h / | tail -1
+          rm -rf ~/Library/Developer/Xcode/DerivedData/* ~/Library/Caches/org.swift.swiftpm 2>/dev/null || true
+          xcrun simctl delete unavailable || true
+          df -h / | tail -1
 
       - name: Resolve Swift packages
         run: |
@@ -82,14 +76,7 @@ jobs:
 
       - name: Show files SwiftFormat changed
         if: always()
-        run: git status --porcelain -- . ':(exclude).submodule-status' ':(exclude)*.log' && git diff --stat
-
-      - name: Save DerivedData
-        if: always() && steps.dd-restore.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v5
-        with:
-          path: ~/Library/Developer/Xcode/DerivedData
-          key: ${{ runner.os }}-ti-xcode27.0-dd-${{ hashFiles('**/Package.resolved', '.submodule-status') }}-${{ github.sha }}
+        run: git status --porcelain -- . ':(exclude)*.log' && git diff --stat
 
       - name: Run Therapy Insights tests
         run: |
