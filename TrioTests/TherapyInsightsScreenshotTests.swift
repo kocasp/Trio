@@ -131,7 +131,7 @@ import UIKit
         model.maxIOB = 0
         model.show(snapshot)
         #expect(model.reviews.map(\.change.setting) == [.basal, .carbRatio])
-        #expect(model.reviews.allSatisfy(\.canApply))
+        #expect(model.reviews.filter(\.canApply).count == 2)
         try await render(
             NavigationStack { TherapyInsightsView(model: model, chat: chatModel(model)) }, name: "proposal", height: 2500
         )

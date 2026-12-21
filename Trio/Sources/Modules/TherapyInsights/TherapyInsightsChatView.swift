@@ -191,7 +191,7 @@ private struct ChatSetupView: View {
                 SecureField(String(localized: "DeepSeek API key"), text: $key)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                Link(String(localized: "Create a key on platform.deepseek.com"), destination: URL(string: "https://platform.deepseek.com/api_keys")!)
+                SwiftUI.Link(String(localized: "Create a key on platform.deepseek.com"), destination: URL(string: "https://platform.deepseek.com/api_keys")!)
             } footer: {
                 Text("The key stays in the keychain of this iPhone. DeepSeek charges your account for each question.")
             }
