@@ -61,6 +61,38 @@ enum TherapyInsightsText {
         return text
     }
 
+    static func headline(_ finding: RatioAdvisor.Finding) -> String {
+        let period = finding.startHour == 0 && finding.endHour == 24
+            ? String(localized: "All day")
+            : hours(finding.startHour, finding.endHour)
+        let effect = finding.increasesInsulin ? String(localized: "more insulin") : String(localized: "less insulin")
+        return "\(period) · \(title(finding.setting)) \(percent(finding.relativeChange)) (\(effect))"
+    }
+
+    static func evidence(_ finding: RatioAdvisor.Finding, unit: GlucoseUnit) -> String {
+        var text = finding.setting == .carbRatio
+            ? String(localized: "Meals compared: \(finding.episodes), with a low afterwards: \(finding.lowEpisodes).")
+            : String(localized: "Corrections without food compared: \(finding.episodes), with a low: \(finding.lowEpisodes).")
+        if let observed = finding.observed {
+            let seen = value(observed, setting: finding.setting, unit: unit)
+            let set = value(finding.scheduled, setting: finding.setting, unit: unit)
+            text += " " + String(localized: "Your data points to about \(seen); \(set) is set.")
+        }
+        return text
+    }
+
+    static func assistantFailure(_ error: Error) -> String {
+        switch error as? InsightsAssistant.Failure {
+        case .invalidKey: return String(localized: "DeepSeek did not accept the API key. Enter it again from the menu.")
+        case .noBalance: return String(localized: "Your DeepSeek account has no balance. Top it up on platform.deepseek.com.")
+        case .busy: return String(localized: "DeepSeek is overloaded right now. Try again in a moment.")
+        case .refused: return String(localized: "DeepSeek refused to answer this question.")
+        case .incomplete, .unreadable: return String(localized: "The answer did not arrive complete. Try again.")
+        case let .server(status): return String(localized: "DeepSeek answered with an error (\(status)). Try again later.")
+        case nil: return error.localizedDescription
+        }
+    }
+
     static func problem(_ problem: ReviewProblem?, unit _: GlucoseUnit) -> String? {
         switch problem {
         case .none:
@@ -75,6 +107,10 @@ enum TherapyInsightsText {
             return String(localized: "The pump accepts at most \(maximum) entries.")
         case let .changeTooLarge(minute, percent):
             return String(localized: "Changes the value at \(time(minute)) by more than \(percent)%. Only small steps can be applied from here.")
+        case let .tooSoon(hours):
+            return String(localized: "More insulin can be proposed no sooner than \(hours) hours after the last change.")
+        case let .notEnoughData(days, needed):
+            return String(localized: "Not enough data yet: \(days) days with full CGM data, \(needed) are needed.")
         case .noChange:
             return String(localized: "Your settings already match this proposal.")
         }

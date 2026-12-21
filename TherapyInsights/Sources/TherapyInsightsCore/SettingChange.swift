@@ -60,6 +60,10 @@ public enum ReviewProblem: Equatable, Sendable {
     case tooManyEntries(maximum: Int)
     case changeTooLarge(minute: Int, percent: Int)
     case noChange
+    /// More insulin was proposed too soon after the last change to see what that one did
+    case tooSoon(hours: Int)
+    /// More insulin was proposed from too few days of data
+    case notEnoughData(days: Int, needed: Int)
 }
 
 /// One proposed change checked against the live settings: ready to apply when `problem` is nil.
@@ -75,11 +79,32 @@ public struct ChangeReview: Equatable, Sendable {
 
     public let change: ProposedChange
     public let rows: [Row]
-    public let problem: ReviewProblem?
+    public private(set) var problem: ReviewProblem?
     /// The schedule to save, after rounding to what the pump and Trio accept
-    public let newSchedule: InsightsSchedule<Double>?
+    public private(set) var newSchedule: InsightsSchedule<Double>?
 
     public var canApply: Bool { problem == nil && newSchedule != nil }
+
+    /// Whether any time of day would get more insulin: a higher basal, or a lower sensitivity, carb ratio or target.
+    public var increasesInsulin: Bool {
+        rows.contains { $0.isChanged && (change.setting == .basal ? $0.proposed > $0.current : $0.proposed < $0.current) }
+    }
+
+    /// The extra rules for a change the AI model proposed. More insulin needs enough data and time to see the effect of
+    /// the last change, so small steps cannot add up in one conversation; less insulin is always allowed.
+    public func gatedForAI(daysWithData: Int, lastChange: Date?, now: Date, neededDays: Int = 7, waitHours: Int = 72) -> ChangeReview {
+        guard problem == nil, increasesInsulin else { return self }
+        var copy = self
+        if daysWithData < neededDays {
+            copy.problem = .notEnoughData(days: daysWithData, needed: neededDays)
+        } else if let lastChange, now.timeIntervalSince(lastChange) < Double(waitHours) * 3600 {
+            copy.problem = .tooSoon(hours: waitHours)
+        } else {
+            return self
+        }
+        copy.newSchedule = nil
+        return copy
+    }
 
     /// Consecutive rows with the same current and proposed values as one block of the day.
     public struct Block: Equatable, Sendable {

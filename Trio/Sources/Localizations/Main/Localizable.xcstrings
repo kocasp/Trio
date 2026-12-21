@@ -414441,16 +414441,6 @@
         }
       }
     },
-    "Only data since your last basal change on %@ is used." : {
-      "localizations" : {
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uwzględniane są tylko dane od ostatniej zmiany bazy (%@)."
-          }
-        }
-      }
-    },
     "Not enough data yet: %lld days with full CGM data, 7 are needed." : {
       "localizations" : {
         "pl" : {
@@ -414591,32 +414581,12 @@
         }
       }
     },
-    "Apply these basal rates?" : {
-      "localizations" : {
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zastosować te dawki podstawowe?"
-          }
-        }
-      }
-    },
     "Apply" : {
       "localizations" : {
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zastosuj"
-          }
-        }
-      }
-    },
-    "The new schedule is sent to the pump and used by the loop right away. You can undo it below." : {
-      "localizations" : {
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nowy harmonogram zostanie wysłany do pompy i od razu użyty przez pętlę. Możesz go cofnąć poniżej."
           }
         }
       }
@@ -414657,36 +414627,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Analizuj ostatnie"
-          }
-        }
-      }
-    },
-    "Analyze basal rates" : {
-      "localizations" : {
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Analizuj dawki podstawowe"
-          }
-        }
-      }
-    },
-    "Basal analysis" : {
-      "localizations" : {
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Analiza bazy"
-          }
-        }
-      }
-    },
-    "Looks for lows and highs that repeat at the same time of day and are not explained by meals or boluses. Basal is judged by glucose 1–2 hours later, because that is when it acts." : {
-      "localizations" : {
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Szuka hipo- i hiperglikemii powtarzających się o tej samej porze, niewyjaśnionych posiłkami ani bolusami. Baza jest oceniana po glikemii 1–2 godziny później, bo wtedy działa."
           }
         }
       }
@@ -414997,6 +414937,536 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wyłączone"
+          }
+        }
+      }
+    },
+    "All day" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cały dzień"
+          }
+        }
+      }
+    },
+    "more insulin" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "więcej insuliny"
+          }
+        }
+      }
+    },
+    "less insulin" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mniej insuliny"
+          }
+        }
+      }
+    },
+    "Meals compared: %lld, with a low afterwards: %lld." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porównane posiłki: %1$lld, z niskim cukrem po posiłku: %2$lld."
+          }
+        }
+      }
+    },
+    "Corrections without food compared: %lld, with a low: %lld." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porównane korekty bez jedzenia: %1$lld, z niskim cukrem: %2$lld."
+          }
+        }
+      }
+    },
+    "Your data points to about %@; %@ is set." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z danych wynika około %1$@, a ustawione jest %2$@."
+          }
+        }
+      }
+    },
+    "DeepSeek did not accept the API key. Enter it again from the menu." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek nie przyjął klucza API. Usuń go w menu i wpisz ponownie."
+          }
+        }
+      }
+    },
+    "Your DeepSeek account has no balance. Top it up on platform.deepseek.com." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na koncie DeepSeek nie ma środków. Doładuj je na platform.deepseek.com."
+          }
+        }
+      }
+    },
+    "DeepSeek is overloaded right now. Try again in a moment." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek jest teraz przeciążony. Spróbuj ponownie za chwilę."
+          }
+        }
+      }
+    },
+    "DeepSeek refused to answer this question." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek odmówił odpowiedzi na to pytanie."
+          }
+        }
+      }
+    },
+    "The answer did not arrive complete. Try again." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpowiedź nie dotarła w całości. Spróbuj ponownie."
+          }
+        }
+      }
+    },
+    "DeepSeek answered with an error (%lld). Try again later." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek zwrócił błąd (%lld). Spróbuj ponownie później."
+          }
+        }
+      }
+    },
+    "More insulin can be proposed no sooner than %lld hours after the last change." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Więcej insuliny można zaproponować najwcześniej %lld godziny po ostatniej zmianie."
+          }
+        }
+      }
+    },
+    "Not enough data yet: %lld days with full CGM data, %lld are needed." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za mało danych: dni z pełnymi odczytami sensora: %1$lld, potrzeba %2$lld."
+          }
+        }
+      }
+    },
+    "Ask AI about my data" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapytaj AI o moje dane"
+          }
+        }
+      }
+    },
+    "Explains your results and can propose changes. You decide about each one." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyjaśnia Twoje wyniki i może proponować zmiany. O każdej decydujesz Ty."
+          }
+        }
+      }
+    },
+    "Analyze my settings" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analizuj moje ustawienia"
+          }
+        }
+      }
+    },
+    "Settings analysis" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analiza ustawień"
+          }
+        }
+      }
+    },
+    "Checks basal rates away from meals, sensitivity from corrections without food, and carb ratios from your meals." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdza bazę z dala od posiłków, wrażliwość na podstawie korekt bez jedzenia, a współczynniki na podstawie posiłków."
+          }
+        }
+      }
+    },
+    "Only data since your last settings change on %@ is used." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analiza obejmuje tylko dane od ostatniej zmiany ustawień (%@)."
+          }
+        }
+      }
+    },
+    "Sensitivity is not checked, because Dynamic ISF sets it instead of your schedule." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrażliwość nie jest sprawdzana, bo zamiast Twojego harmonogramu ustala ją Dynamic ISF."
+          }
+        }
+      }
+    },
+    "Insulin sensitivity: no change proposed. Corrections without food found: %lld." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrażliwość: bez propozycji zmiany. Znalezione korekty bez jedzenia: %lld."
+          }
+        }
+      }
+    },
+    "Carb ratios: no change proposed. Meals that can be compared: %lld." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Współczynniki: bez propozycji zmiany. Posiłki, które można porównać: %lld."
+          }
+        }
+      }
+    },
+    "Apply this change?" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastosować tę zmianę?"
+          }
+        }
+      }
+    },
+    "The new schedule is sent to the pump and used by the loop right away. You can undo it in My Algorithm." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowy harmonogram zostanie wysłany do pompy i od razu użyty przez pętlę. Możesz go cofnąć w „Mój algorytm”."
+          }
+        }
+      }
+    },
+    "The loop and the bolus calculator use the new values right away. You can undo it in My Algorithm." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pętla i kalkulator bolusa od razu użyją nowych wartości. Możesz to cofnąć w „Mój algorytm”."
+          }
+        }
+      }
+    },
+    "The key could not be saved." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać klucza."
+          }
+        }
+      }
+    },
+    "What stands out in my data?" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co zwraca uwagę w moich danych?"
+          }
+        }
+      }
+    },
+    "Why do I have lows?" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skąd biorą się moje niskie cukry?"
+          }
+        }
+      }
+    },
+    "Which setting should I check first?" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Które ustawienie sprawdzić najpierw?"
+          }
+        }
+      }
+    },
+    "Ask AI" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapytaj AI"
+          }
+        }
+      }
+    },
+    "New conversation" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowa rozmowa"
+          }
+        }
+      }
+    },
+    "Remove API key" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń klucz API"
+          }
+        }
+      }
+    },
+    "Thinking… this can take a minute." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Myślę… to może potrwać minutę."
+          }
+        }
+      }
+    },
+    "Ask about your glucose, insulin and settings from the last 28 days." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapytaj o cukier, insulinę i ustawienia z ostatnich 28 dni."
+          }
+        }
+      }
+    },
+    "Your question" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje pytanie"
+          }
+        }
+      }
+    },
+    "AI can be wrong. It does not see your glucose live and is not for emergencies." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI może się mylić. Nie widzi Twojego cukru na żywo i nie służy do nagłych sytuacji."
+          }
+        }
+      }
+    },
+    "This gives more insulin." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To oznacza więcej insuliny."
+          }
+        }
+      }
+    },
+    "This gives less insulin." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To oznacza mniej insuliny."
+          }
+        }
+      }
+    },
+    "Dismissed" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odrzucono"
+          }
+        }
+      }
+    },
+    "Your settings changed since this proposal. Ask again." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawienia zmieniły się od czasu tej propozycji. Zapytaj ponownie."
+          }
+        }
+      }
+    },
+    "Your questions" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje pytania"
+          }
+        }
+      }
+    },
+    "A summary of glucose, insulin, carbs and settings from the last 28 days" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podsumowanie cukru, insuliny, węglowodanów i ustawień z ostatnich 28 dni"
+          }
+        }
+      }
+    },
+    "The last 24 hours in half-hour steps" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnie 24 godziny w odstępach półgodzinnych"
+          }
+        }
+      }
+    },
+    "What is sent to DeepSeek" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co trafia do DeepSeek"
+          }
+        }
+      }
+    },
+    "DeepSeek is a company in China and processes this health data on its servers there. Your name and account are not sent. Nothing is sent until you ask a question." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek to firma z Chin i przetwarza te dane zdrowotne na swoich serwerach w tym kraju. Imię i dane konta nie są wysyłane. Nic nie zostanie wysłane, dopóki nie zadasz pytania."
+          }
+        }
+      }
+    },
+    "DeepSeek API key" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klucz API DeepSeek"
+          }
+        }
+      }
+    },
+    "Create a key on platform.deepseek.com" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utwórz klucz na platform.deepseek.com"
+          }
+        }
+      }
+    },
+    "The key stays in the keychain of this iPhone. DeepSeek charges your account for each question." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klucz zostaje w pęku kluczy tego iPhone'a. DeepSeek obciąża Twoje konto za każde pytanie."
+          }
+        }
+      }
+    },
+    "I agree, save the key" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zgadzam się, zapisz klucz"
+          }
+        }
+      }
+    },
+    "Applied" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastosowano"
+          }
+        }
+      }
+    },
+    "Send" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyślij"
+          }
+        }
+      }
+    },
+    "More" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Więcej"
           }
         }
       }

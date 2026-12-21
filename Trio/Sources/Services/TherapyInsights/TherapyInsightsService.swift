@@ -60,7 +60,8 @@ final class BaseTherapyInsightsService: TherapyInsightsService, Injectable {
         let units = settingsManager.settings.units
         let pumpManager = deviceManager.pumpManager
 
-        let settings = try Self.snapshot(of: profile, pumpSettings: pumpSettings, units: units)
+        var settings = try Self.snapshot(of: profile, pumpSettings: pumpSettings, units: units)
+        settings.insulinPeakMinutes = Self.insulinPeakMinutes(settingsManager.preferences)
         let pump = PumpConstraints(
             supportedBasalRates: pumpManager.map { BasalProfileEditor.Provider.editorRates($0.supportedBasalRates).map(\.doubleValue) },
             maximumBasalScheduleEntries: pumpManager?.maximumBasalScheduleEntryCount
@@ -84,7 +85,7 @@ final class BaseTherapyInsightsService: TherapyInsightsService, Injectable {
             }
             return schedule
         }
-        return TherapySnapshot(
+        var snapshot = TherapySnapshot(
             basal: try schedule(profile.basal.map { ($0.seconds, $0.value) }),
             insulinSensitivity: try schedule(profile.sensitivity.map { ($0.seconds, $0.value) }),
             carbRatio: try schedule(profile.carbRatio.map { ($0.seconds, $0.value) }),
@@ -93,6 +94,14 @@ final class BaseTherapyInsightsService: TherapyInsightsService, Injectable {
             maximumBolus: pumpSettings.map(\.maxBolus.doubleValue),
             displayUnit: units == .mmolL ? .mmolL : .mgdL
         )
+        if let pumpSettings { snapshot.insulinActionHours = pumpSettings.insulinActionCurve.doubleValue }
+        return snapshot
+    }
+
+    /// When a dose peaks, as oref reads it from the preferences.
+    static func insulinPeakMinutes(_ preferences: Preferences) -> Double {
+        if preferences.useCustomPeakTime { return preferences.insulinPeakTime.doubleValue }
+        return preferences.curve == .ultraRapid ? 55 : 75
     }
 
     private func fetchGlucose(from start: Date, to end: Date) async throws -> [InsightsGlucoseReading] {

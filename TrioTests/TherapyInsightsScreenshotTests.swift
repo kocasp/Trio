@@ -8,8 +8,28 @@ import UIKit
 /// The files go to the temporary directory as `MyAlgorithm-*.png`; CI collects them.
 @MainActor @Suite("My Algorithm screenshots", .serialized) struct TherapyInsightsScreenshotTests {
     private final class SampleService: TherapyInsightsService {
-        func loadHistory(days _: Int) async throws -> TherapyInsightsSnapshot { throw CancellationError() }
-        func apply(_: ChangeReview, to snapshot: TherapyInsightsSnapshot) async throws -> TherapyInsightsSnapshot { snapshot }
+        var history: TherapyInsightsSnapshot?
+        var applied: [ChangeReview] = []
+
+        func loadHistory(days _: Int) async throws -> TherapyInsightsSnapshot {
+            guard let history else { throw CancellationError() }
+            return history
+        }
+
+        func apply(_ review: ChangeReview, to snapshot: TherapyInsightsSnapshot) async throws -> TherapyInsightsSnapshot {
+            applied.append(review)
+            return snapshot
+        }
+    }
+
+    private actor Replies {
+        private var bodies: [String]
+        init(_ bodies: [String]) { self.bodies = bodies }
+
+        func next(for request: URLRequest) -> (Data, URLResponse) {
+            let body = bodies.isEmpty ? "" : bodies.removeFirst()
+            return (Data(body.utf8), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        }
     }
 
     private func sampleSnapshot() -> TherapyInsightsSnapshot {
@@ -21,10 +41,11 @@ import UIKit
         for day in 0 ..< 21 {
             for minute in stride(from: 0, to: 1440, by: 5) {
                 let date = start.addingTimeInterval(Double(day * 86400 + minute * 60))
-                let low = lowNights.contains(day) && (180 ..< 240).contains(minute)
+                let low = lowNights.contains(day) && (180 ..< 240).contains(minute) || day % 2 == 0 && (900 ..< 930).contains(minute)
                 glucose.append(InsightsGlucoseReading(date: date, mgdL: low ? 62 : 115))
             }
         }
+        func lunch(_ day: Int) -> Date { start.addingTimeInterval(Double(day * 86400 + 12 * 3600)) }
         let settings = TherapySnapshot(
             basal: InsightsSchedule([.init(minute: 0, value: 0.85), .init(minute: 360, value: 1.0), .init(minute: 1200, value: 0.9)])!,
             insulinSensitivity: InsightsSchedule([.init(minute: 0, value: 50)])!,
@@ -38,8 +59,8 @@ import UIKit
             start: start,
             end: start.addingTimeInterval(21 * 86400),
             glucose: glucose,
-            insulin: [],
-            carbs: [],
+            insulin: (0 ..< 21).map { .bolus(date: lunch($0), units: 6, automatic: false) },
+            carbs: (0 ..< 21).map { InsightsCarbEntry(date: lunch($0), grams: 60) },
             settings: settings,
             calendar: calendar
         )
@@ -52,6 +73,12 @@ import UIKit
         )
         let rates = stride(from: 0.025, through: 35, by: 0.025).map { ($0 * 1000).rounded() / 1000 }
         return TherapyInsightsSnapshot(history: history, profile: profile, pump: PumpConstraints(supportedBasalRates: rates, maximumBasalScheduleEntries: 48))
+    }
+
+    private func chatModel(
+        _ model: TherapyInsightsStateModel, transport: @escaping InsightsAssistant.Transport = { _ in throw CancellationError() }
+    ) -> TherapyInsightsChatModel {
+        TherapyInsightsChatModel(insights: model, keychain: BaseKeychain(serviceName: "TherapyInsightsTests"), transport: transport)
     }
 
     /// The scene of the app hosting the tests; a window outside a scene draws nothing.
@@ -102,11 +129,12 @@ import UIKit
         model.snapshot = snapshot
         model.activityValues = LoopActivityLevel.balanced.values
         model.maxIOB = 0
-        let advice = BasalAdvisor.advise(history: snapshot.history)
-        model.advice = advice
-        model.review = advice.change.map { ChangeReview(change: $0, settings: snapshot.history.settings, pump: snapshot.pump) }
-        #expect(model.review?.canApply == true)
-        try await render(NavigationStack { TherapyInsightsView(model: model) }, name: "proposal", height: 1900)
+        model.show(snapshot)
+        #expect(model.reviews.map(\.change.setting) == [.basal, .carbRatio])
+        #expect(model.reviews.allSatisfy(\.canApply))
+        try await render(
+            NavigationStack { TherapyInsightsView(model: model, chat: chatModel(model)) }, name: "proposal", height: 2500
+        )
     }
 
     @Test("Screen before any analysis, settings set by hand") func screenEmpty() async throws {
@@ -115,7 +143,68 @@ import UIKit
         custom.maxSMBBasalMinutes = 45
         model.activityValues = custom
         model.maxIOB = 3
-        try await render(NavigationStack { TherapyInsightsView(model: model) }, name: "empty", height: 1200)
+        try await render(NavigationStack { TherapyInsightsView(model: model, chat: chatModel(model)) }, name: "empty", height: 1300)
+    }
+
+    @Test("Chat before a key is saved") func chatSetup() async throws {
+        let model = TherapyInsightsStateModel(service: SampleService(), settingsManager: nil)
+        let chat = chatModel(model)
+        chat.removeKey()
+        try await render(TherapyInsightsChatView(chat: chat, insights: model), name: "chat-setup", height: 874)
+    }
+
+    @Test("Chat with an answer and a proposal") func chatConversation() async throws {
+        let snapshot = sampleSnapshot()
+        let service = SampleService()
+        service.history = snapshot
+        let model = TherapyInsightsStateModel(service: service, settingsManager: nil)
+        let arguments = #"{\"setting\":\"carbRatio\",\"reason\":\"Spadki po obiedzie\",\"schedule\":[{\"start\":\"00:00\",\"value\":10},{\"start\":\"10:00\",\"value\":11},{\"start\":\"15:00\",\"value\":10}]}"#
+        let replies = Replies([
+            #"{"choices":[{"finish_reason":"tool_calls","message":{"role":"assistant","content":null,"tool_calls":[{"id":"1","type":"function","function":{"name":"propose_change","arguments":"\#(arguments)"}}]}}]}"#,
+            #"{"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"Po obiedzie cukier spada poniżej **70** w ponad połowie dni. Możesz zacząć od nieco słabszego współczynnika między 10:00 a 15:00."}}]}"#
+        ])
+        let chat = chatModel(model) { request in await replies.next(for: request) }
+        chat.saveKey("test-key")
+        defer { chat.removeKey() }
+        #expect(chat.hasKey)
+
+        await chat.send("Dlaczego mam niskie cukry po obiedzie?")
+        #expect(chat.errorMessage == nil)
+        #expect(chat.items.count == 3)
+        guard case let .proposal(review, .open) = chat.items.last?.content else {
+            Issue.record("No proposal")
+            return
+        }
+        #expect(chat.isCurrent(review))
+        #expect(!review.increasesInsulin)
+        try await render(TherapyInsightsChatView(chat: chat, insights: model), name: "chat", height: 874)
+
+        #expect(service.applied.isEmpty, "Nothing is applied before the person confirms")
+        // A proposal compared with settings that are no longer active is not saved
+        let old = try #require(model.snapshot)
+        var changed = old.history
+        changed.settings.carbRatio = InsightsSchedule([.init(minute: 0, value: 12)])!
+        model.snapshot = TherapyInsightsSnapshot(history: changed, profile: old.profile, pump: old.pump)
+        #expect(!chat.isCurrent(review))
+        await chat.apply(review)
+        #expect(await model.applyConfirmed(review) == false)
+        #expect(service.applied.isEmpty)
+    }
+
+    @Test("A failed question goes back into the field") func chatFailure() async {
+        let service = SampleService()
+        service.history = sampleSnapshot()
+        let model = TherapyInsightsStateModel(service: service, settingsManager: nil)
+        let chat = chatModel(model) { request in
+            (Data(), HTTPURLResponse(url: request.url!, statusCode: 402, httpVersion: nil, headerFields: nil)!)
+        }
+        chat.saveKey("test-key")
+        await chat.send("Pytanie")
+        #expect(chat.items.isEmpty)
+        #expect(chat.draft == "Pytanie")
+        #expect(chat.errorMessage != nil)
+        chat.removeKey()
+        #expect(!chat.hasKey)
     }
 
     @Test("Level comparison sheet") func levelSheet() async throws {

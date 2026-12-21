@@ -27,9 +27,9 @@ enum TherapyInsightsChangeLog {
         defaults.set(try? JSONEncoder().encode(Array(entries.prefix(100))), forKey: key)
     }
 
-    /// The last time the basal schedule changed here; data before it says nothing about the current basal.
-    static func lastBasalChange(in entries: [TherapyInsightsChangeLogEntry]) -> Date? {
-        entries.filter { $0.setting == .basal }.map(\.date).max()
+    /// The last time a dosing setting changed here; data before it says little about the current settings.
+    static func lastDosingChange(in entries: [TherapyInsightsChangeLogEntry]) -> Date? {
+        entries.filter { $0.setting != .target }.map(\.date).max()
     }
 }
 
@@ -53,8 +53,12 @@ extension InsightsSchedule where Value == Double {
     var errorMessage: String?
     var snapshot: TherapyInsightsSnapshot?
     var advice: BasalAdvisor.Advice?
-    var review: ChangeReview?
-    /// Set when analysis started later than requested because the basal changed recently
+    var ratioAdvice: RatioAdvisor.Advice?
+    /// The proposals from the last analysis, at most one per setting
+    var reviews: [ChangeReview] = []
+    /// Dynamic ISF replaces the sensitivity setting, so proposing a change to it makes no sense
+    var usesDynamicISF = false
+    /// Set when analysis started later than requested because the settings changed recently
     var analysisStartedAfterChange: Date?
     var log: [TherapyInsightsChangeLogEntry] = TherapyInsightsChangeLog.load()
     var lastAppliedMessage: String?
@@ -79,6 +83,7 @@ extension InsightsSchedule where Value == Double {
         guard let preferences = settingsManager?.preferences else { return }
         activityValues = LoopActivityValues(preferences)
         maxIOB = preferences.maxIOB
+        usesDynamicISF = preferences.useNewFormula
     }
 
     /// Sets the algorithm settings of `level`, the person having confirmed the comparison.
@@ -100,32 +105,66 @@ extension InsightsSchedule where Value == Double {
         do {
             var snapshot = try await service.loadHistory(days: days)
             analysisStartedAfterChange = nil
-            if let changed = TherapyInsightsChangeLog.lastBasalChange(in: log), changed > snapshot.history.start {
+            if let changed = TherapyInsightsChangeLog.lastDosingChange(in: log), changed > snapshot.history.start {
                 var history = snapshot.history
                 history.start = changed
                 snapshot = TherapyInsightsSnapshot(history: history, profile: snapshot.profile, pump: snapshot.pump)
                 analysisStartedAfterChange = changed
             }
-            let advice = BasalAdvisor.advise(history: snapshot.history)
-            self.snapshot = snapshot
-            self.advice = advice
-            review = advice.change.map { ChangeReview(change: $0, settings: snapshot.history.settings, pump: snapshot.pump) }
+            show(snapshot)
         } catch {
             errorMessage = error.localizedDescription
         }
     }
 
-    /// Applies the reviewed change the person confirmed.
-    @MainActor func applyReview() async {
-        guard let review else { return }
-        await apply(review)
-        self.review = nil
-        advice = nil
+    /// Analyzes `snapshot` and shows what follows from it.
+    func show(_ snapshot: TherapyInsightsSnapshot) {
+        let basal = BasalAdvisor.advise(history: snapshot.history)
+        let ratios = RatioAdvisor.advise(
+            history: snapshot.history,
+            basalNeedsChange: basal.change != nil,
+            analyzesSensitivity: !usesDynamicISF
+        )
+        self.snapshot = snapshot
+        advice = basal
+        ratioAdvice = ratios
+        reviews = [basal.change, ratios.sensitivity, ratios.carbRatio].compactMap { $0 }.map {
+            ChangeReview(change: $0, settings: snapshot.history.settings, pump: snapshot.pump)
+        }
     }
 
-    func dismissReview() {
-        review = nil
+    /// Applies a change the person confirmed. It is checked again first: when the settings are no longer the ones the
+    /// proposal was compared with, nothing is saved.
+    @discardableResult @MainActor func applyConfirmed(_ review: ChangeReview) async -> Bool {
+        guard phase == .idle else { return false }
+        guard let snapshot, review.canApply,
+              ChangeReview(change: review.change, settings: snapshot.history.settings, pump: snapshot.pump) == review
+        else {
+            errorMessage = TherapyInsightsServiceError.notReady.localizedDescription
+            return false
+        }
+        guard await apply(review) else { return false }
+        // The other proposals were made for the settings before this change
+        clearAnalysis()
+        return true
+    }
+
+    func dismiss(_ review: ChangeReview) {
+        reviews.removeAll { $0 == review }
+        if reviews.isEmpty { clearAnalysis() }
+    }
+
+    private func clearAnalysis() {
+        reviews = []
         advice = nil
+        ratioAdvice = nil
+    }
+
+    /// The history the chat talks about, read now. The last changes stay in it; the model is told when they were.
+    @MainActor func loadChatHistory() async throws -> TherapyInsightsSnapshot {
+        let loaded = try await service.loadHistory(days: Self.dayOptions.last!)
+        snapshot = loaded
+        return loaded
     }
 
     /// A review that puts back the schedule from before `entry`; it goes through the same checks as any change.
@@ -156,6 +195,15 @@ extension InsightsSchedule where Value == Double {
         }
     }
 
+    /// What the change log says: the findings in the person's language, or the model's own words.
+    private func logReason(for review: ChangeReview) -> String? {
+        guard review.change.source == .advisor else { return review.change.reason }
+        let headlines = review.change.setting == .basal
+            ? (advice?.findings ?? []).map(TherapyInsightsText.headline)
+            : (ratioAdvice?.findings ?? []).filter { $0.setting == review.change.setting }.map(TherapyInsightsText.headline)
+        return headlines.isEmpty ? review.change.reason : headlines.joined(separator: "\n")
+    }
+
     @discardableResult @MainActor private func apply(_ review: ChangeReview) async -> Bool {
         guard let snapshot, let schedule = review.newSchedule else { return false }
         phase = .applying
@@ -169,7 +217,7 @@ extension InsightsSchedule where Value == Double {
                     date: Date(),
                     setting: review.change.setting,
                     source: review.change.source,
-                    reason: review.change.reason,
+                    reason: logReason(for: review),
                     previous: previous.proposedEntries,
                     applied: schedule.proposedEntries
                 ),

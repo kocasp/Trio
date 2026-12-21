@@ -5,29 +5,34 @@ import Swinject
 /// the person's own data, and the therapy settings, with the detailed settings one tap away.
 struct TherapyInsightsView: View {
     @State private var model: TherapyInsightsStateModel
-    @State private var confirmingApply = false
+    @State private var chat: TherapyInsightsChatModel
+    @State private var showsChat = false
+    @State private var confirmingApply: ChangeReview?
     @State private var confirmingUndo: TherapyInsightsChangeLogEntry?
     @State private var proposedLevel: LoopActivityLevel?
 
     init(resolver: Resolver) {
-        _model = State(initialValue: TherapyInsightsStateModel(
+        let model = TherapyInsightsStateModel(
             service: resolver.resolve(TherapyInsightsService.self)!,
             settingsManager: resolver.resolve(SettingsManager.self)
-        ))
+        )
+        self.init(model: model, chat: TherapyInsightsChatModel(insights: model, keychain: resolver.resolve(Keychain.self)!))
     }
 
-    init(model: TherapyInsightsStateModel) {
+    init(model: TherapyInsightsStateModel, chat: TherapyInsightsChatModel) {
         _model = State(initialValue: model)
+        _chat = State(initialValue: chat)
     }
 
     var body: some View {
         List {
             loopSection
-            basalSection
+            chatSection
+            analysisSection
             if let advice = model.advice {
                 resultSection(advice)
             }
-            if let review = model.review {
+            ForEach(model.reviews, id: \.change.setting) { review in
                 reviewSection(review)
             }
             if let message = model.lastAppliedMessage {
@@ -58,15 +63,11 @@ struct TherapyInsightsView: View {
                 proposedLevel = nil
             }
         }
-        .confirmationDialog(
-            String(localized: "Apply these basal rates?"),
-            isPresented: $confirmingApply,
-            titleVisibility: .visible
-        ) {
-            Button(String(localized: "Apply")) { Task { await model.applyReview() } }
-            Button(String(localized: "Cancel"), role: .cancel) {}
-        } message: {
-            Text("The new schedule is sent to the pump and used by the loop right away. You can undo it below.")
+        .sheet(isPresented: $showsChat) {
+            TherapyInsightsChatView(chat: chat, insights: model)
+        }
+        .confirmsApplying($confirmingApply) { review in
+            Task { await model.applyConfirmed(review) }
         }
         .confirmationDialog(
             String(localized: "Undo this change?"),
@@ -139,9 +140,23 @@ struct TherapyInsightsView: View {
         }
     }
 
-    // MARK: Basal suggestions
+    // MARK: AI chat
 
-    private var basalSection: some View {
+    private var chatSection: some View {
+        Section {
+            Button {
+                showsChat = true
+            } label: {
+                Label(String(localized: "Ask AI about my data"), systemImage: "bubble.left.and.text.bubble.right")
+            }
+        } footer: {
+            Text("Explains your results and can propose changes. You decide about each one.")
+        }
+    }
+
+    // MARK: Suggestions from the data
+
+    private var analysisSection: some View {
         Section {
             Picker(String(localized: "Analyze the last"), selection: $model.days) {
                 ForEach(TherapyInsightsStateModel.dayOptions, id: \.self) { days in
@@ -152,17 +167,17 @@ struct TherapyInsightsView: View {
                 Task { await model.analyze() }
             } label: {
                 HStack {
-                    Label(String(localized: "Analyze basal rates"), systemImage: "waveform.path.ecg")
+                    Label(String(localized: "Analyze my settings"), systemImage: "waveform.path.ecg")
                     Spacer()
                     if model.phase == .loading { ProgressView() }
                 }
             }
             .disabled(model.phase != .idle)
         } header: {
-            Text("Basal analysis")
+            Text("Settings analysis")
         } footer: {
             Text(
-                "Looks for lows and highs that repeat at the same time of day and are not explained by meals or boluses. Basal is judged by glucose 1–2 hours later, because that is when it acts."
+                "Checks basal rates away from meals, sensitivity from corrections without food, and carb ratios from your meals."
             )
         }
     }
@@ -171,7 +186,7 @@ struct TherapyInsightsView: View {
         Section {
             if let changed = model.analysisStartedAfterChange {
                 Label(
-                    String(localized: "Only data since your last basal change on \(changed.formatted(date: .abbreviated, time: .shortened)) is used."),
+                    String(localized: "Only data since your last settings change on \(changed.formatted(date: .abbreviated, time: .shortened)) is used."),
                     systemImage: "info.circle"
                 )
                 .font(.footnote)
@@ -181,19 +196,21 @@ struct TherapyInsightsView: View {
                     String(localized: "Not enough data yet: \(advice.daysAnalyzed) days with full CGM data, 7 are needed."),
                     systemImage: "hourglass"
                 )
-            } else if advice.findings.isEmpty {
-                Label(String(localized: "No basal change needed. No lows or highs repeat at the same time of day."), systemImage: "checkmark.seal")
             } else {
+                if advice.findings.isEmpty {
+                    Label(
+                        String(localized: "No basal change needed. No lows or highs repeat at the same time of day."),
+                        systemImage: "checkmark.seal"
+                    )
+                }
                 ForEach(advice.findings, id: \.startHour) { finding in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(TherapyInsightsText.headline(finding))
-                            .font(.headline)
-                            .foregroundStyle(finding.relativeChange < 0 ? Color.orange : Color.blue)
-                        Text(TherapyInsightsText.evidence(finding))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                    .padding(.vertical, 2)
+                    findingRow(
+                        TherapyInsightsText.headline(finding), TherapyInsightsText.evidence(finding),
+                        lessInsulin: finding.relativeChange < 0
+                    )
+                }
+                if let ratios = model.ratioAdvice {
+                    ratioRows(ratios)
                 }
             }
         } header: {
@@ -205,35 +222,58 @@ struct TherapyInsightsView: View {
         }
     }
 
+    @ViewBuilder private func ratioRows(_ ratios: RatioAdvisor.Advice) -> some View {
+        ForEach(ratios.findings, id: \.id) { finding in
+            findingRow(
+                TherapyInsightsText.headline(finding), TherapyInsightsText.evidence(finding, unit: model.displayUnit),
+                lessInsulin: !finding.increasesInsulin
+            )
+        }
+        if model.usesDynamicISF {
+            Label(
+                String(localized: "Sensitivity is not checked, because Dynamic ISF sets it instead of your schedule."),
+                systemImage: "info.circle"
+            )
+            .font(.subheadline)
+        } else if ratios.sensitivity == nil {
+            unchangedRow(
+                String(localized: "Insulin sensitivity: no change proposed. Corrections without food found: \(ratios.correctionEpisodes)."),
+                systemImage: "arrow.down.forward"
+            )
+        }
+        if ratios.carbRatio == nil {
+            unchangedRow(
+                String(localized: "Carb ratios: no change proposed. Meals that can be compared: \(ratios.mealEpisodes)."),
+                systemImage: "fork.knife"
+            )
+        }
+    }
+
+    private func unchangedRow(_ text: String, systemImage: String) -> some View {
+        Label(text, systemImage: systemImage).font(.subheadline).foregroundStyle(.secondary)
+    }
+
+    private func findingRow(_ headline: String, _ evidence: String, lessInsulin: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(headline)
+                .font(.headline)
+                .foregroundStyle(lessInsulin ? Color.orange : Color.blue)
+            Text(evidence)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 2)
+    }
+
     @ViewBuilder private func reviewSection(_ review: ChangeReview) -> some View {
         Section {
-            ForEach(review.blocks, id: \.row.minute) { block in
-                let row = block.row
-                HStack {
-                    Text("\(TherapyInsightsText.time(row.minute))–\(TherapyInsightsText.time(block.endMinute))")
-                    Spacer()
-                    Text(TherapyInsightsText.value(row.current, setting: review.change.setting, unit: model.displayUnit))
-                        .foregroundStyle(.secondary)
-                    if row.isChanged {
-                        Image(systemName: "arrow.right").font(.caption).foregroundStyle(.secondary)
-                        Text(TherapyInsightsText.value(row.proposed, setting: review.change.setting, unit: model.displayUnit))
-                            .bold()
-                        Text(TherapyInsightsText.percent(row.relativeChange))
-                            .font(.caption)
-                            .foregroundStyle(row.relativeChange < 0 ? Color.orange : Color.blue)
-                    }
-                }
-                .monospacedDigit()
-            }
-            if let problem = TherapyInsightsText.problem(review.problem, unit: model.displayUnit) {
-                Label(problem, systemImage: "xmark.octagon").foregroundStyle(.red)
-            }
+            ChangeReviewRows(review: review, unit: model.displayUnit)
             HStack {
-                Button(String(localized: "Dismiss"), role: .cancel) { model.dismissReview() }
+                Button(String(localized: "Dismiss"), role: .cancel) { model.dismiss(review) }
                     .buttonStyle(.bordered)
                 Spacer()
                 Button {
-                    confirmingApply = true
+                    confirmingApply = review
                 } label: {
                     if model.phase == .applying { ProgressView() } else { Text("Apply…") }
                 }
@@ -348,5 +388,62 @@ struct LevelComparisonSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+}
+
+extension RatioAdvisor.Finding: Identifiable {
+    public var id: String { "\(setting.rawValue)-\(startHour)" }
+}
+
+/// Current and proposed values, one row per block of the day with the same values.
+struct ChangeReviewRows: View {
+    let review: ChangeReview
+    let unit: GlucoseUnit
+
+    var body: some View {
+        ForEach(review.blocks, id: \.row.minute) { block in
+            let row = block.row
+            HStack {
+                Text("\(TherapyInsightsText.time(row.minute))–\(TherapyInsightsText.time(block.endMinute))")
+                Spacer()
+                Text(TherapyInsightsText.value(row.current, setting: review.change.setting, unit: unit))
+                    .foregroundStyle(.secondary)
+                if row.isChanged {
+                    Image(systemName: "arrow.right").font(.caption).foregroundStyle(.secondary)
+                    Text(TherapyInsightsText.value(row.proposed, setting: review.change.setting, unit: unit))
+                        .bold()
+                    Text(TherapyInsightsText.percent(row.relativeChange))
+                        .font(.caption)
+                        .foregroundStyle(row.relativeChange < 0 ? Color.orange : Color.blue)
+                }
+            }
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+        }
+        if let problem = TherapyInsightsText.problem(review.problem, unit: unit) {
+            Label(problem, systemImage: "xmark.octagon").foregroundStyle(.red)
+        }
+    }
+}
+
+extension View {
+    /// The last question before a proposal is saved.
+    func confirmsApplying(_ review: Binding<ChangeReview?>, apply: @escaping (ChangeReview) -> Void) -> some View {
+        confirmationDialog(
+            String(localized: "Apply this change?"),
+            isPresented: Binding(get: { review.wrappedValue != nil }, set: { if !$0 { review.wrappedValue = nil } }),
+            titleVisibility: .visible,
+            presenting: review.wrappedValue
+        ) { change in
+            Button(String(localized: "Apply")) { apply(change) }
+            Button(String(localized: "Cancel"), role: .cancel) {}
+        } message: { change in
+            if change.change.setting == .basal {
+                Text("The new schedule is sent to the pump and used by the loop right away. You can undo it in My Algorithm.")
+            } else {
+                Text("The loop and the bolus calculator use the new values right away. You can undo it in My Algorithm.")
+            }
+        }
     }
 }

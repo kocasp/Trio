@@ -116,6 +116,8 @@ public enum BasalAdvisor {
     }
 
     /// Calendar days with at least 70% of the 288 five-minute CGM readings.
+    public static func daysWithData(_ history: TherapyHistory) -> Int { daysWithData(InsightsTimeline(history: history)) }
+
     static func daysWithData(_ t: InsightsTimeline) -> Int {
         Dictionary(grouping: t.glucose) { t.calendar.startOfDay(for: $0.date) }.values.filter { $0.count >= 202 }.count
     }

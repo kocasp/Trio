@@ -117,6 +117,9 @@ public struct TherapySnapshot: Equatable, Sendable {
     public var maximumBasal: Double?
     public var maximumBolus: Double?
     public var displayUnit: GlucoseUnit
+    /// The insulin model: how long a dose acts and when it peaks
+    public var insulinActionHours = 6.0
+    public var insulinPeakMinutes = 75.0
 
     public init(
         basal: InsightsSchedule<Double>,
