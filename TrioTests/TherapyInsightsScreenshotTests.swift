@@ -207,6 +207,55 @@ import UIKit
         #expect(!chat.hasKey)
     }
 
+    private func mealReply(items: String) -> String {
+        let content = #"{"items":[\#(items)],"confidence":"medium","absorption":"slow","note":"Sprawdź, czy sos jest słodzony."}"#
+        let escaped = String(decoding: try! JSONEncoder().encode(content), as: UTF8.self)
+        return #"{"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":\#(escaped)}}]}"#
+    }
+
+    private func mealPhoto() -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: 3000, height: 2000)).image { context in
+            UIColor.orange.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 3000, height: 2000))
+        }
+    }
+
+    @Test("Meal estimated from a photo") func mealFromPhoto() async throws {
+        let defaults = try #require(UserDefaults(suiteName: "MealPhotoTests"))
+        defaults.removePersistentDomain(forName: "MealPhotoTests")
+        let keychain = BaseKeychain(serviceName: "MealPhotoTests")
+        keychain.removeObject(forKey: TherapyInsightsChatModel.keychainKey)
+        let replies = Replies([
+            mealReply(items: """
+            {"name":"Ryż gotowany","grams":200,"carbs":56,"carbsLow":45,"carbsHigh":68,"fiber":1,"fat":1,"protein":5},\
+            {"name":"Kurczak w sosie","grams":150,"carbs":8,"carbsLow":3,"carbsHigh":15,"fiber":1,"fat":9,"protein":33}
+            """),
+            mealReply(items: "")
+        ])
+        let model = MealPhotoModel(keychain: keychain, defaults: defaults) { await replies.next(for: $0) }
+        try await render(
+            MealPhotoView(model: model, entersFatAndProtein: true, currentCarbs: 0) { _ in }, name: "meal-setup", height: 874
+        )
+        model.show(mealPhoto())
+        #expect(model.photo?.size == CGSize(width: 1600, height: 1067))
+        await model.analyze()
+        #expect(model.estimate == nil, "Nothing is sent before the person agrees")
+
+        model.agree(key: "test-key")
+        defer { keychain.removeObject(forKey: TherapyInsightsChatModel.keychainKey) }
+        await model.analyze()
+        #expect(model.totals == .init(carbs: 64, carbsLow: 48, carbsHigh: 83, fiber: 2, fat: 10, protein: 38))
+        model.rows[0].grams = 100
+        #expect(model.totals.carbs == 36)
+        try await render(
+            MealPhotoView(model: model, entersFatAndProtein: true, currentCarbs: 20) { _ in }, name: "meal", height: 1500
+        )
+
+        await model.analyze()
+        #expect(model.rows.isEmpty)
+        #expect(model.errorMessage != nil, "A photo without food says so")
+    }
+
     @Test("Level comparison sheet") func levelSheet() async throws {
         let sheet = LevelComparisonSheet(
             level: .balanced, current: LoopActivityLevel.cautious.values, apply: {}, cancel: {}

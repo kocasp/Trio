@@ -62,7 +62,7 @@ public struct InsightsAssistant: Sendable {
         case unreadable
     }
 
-    private struct Response: Decodable {
+    struct Response: Decodable {
         struct Choice: Decodable {
             var message: Message
             var finish_reason: String?
@@ -134,7 +134,11 @@ public struct InsightsAssistant: Sendable {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
         request.httpBody = try Self.body(messages, allowsTools: allowsTools)
+        return try await Self.choice(for: request, transport: transport)
+    }
 
+    /// Sends a request and reads the answer or the reason there is none.
+    static func choice(for request: URLRequest, transport: Transport) async throws -> Response.Choice {
         let (data, response) = try await transport(request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         switch status {

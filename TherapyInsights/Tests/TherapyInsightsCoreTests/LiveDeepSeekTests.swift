@@ -40,4 +40,18 @@ import XCTest
         XCTAssertNil(review.problem)
         XCTAssertFalse(review.increasesInsulin, "Lows at night must not lead to more insulin")
     }
+
+    /// Needs a JPEG as well: set DEEPSEEK_MEAL_PHOTO to its path.
+    func testMealPhoto() async throws {
+        let environment = ProcessInfo.processInfo.environment
+        guard let key = environment["DEEPSEEK_API_KEY"], !key.isEmpty, let path = environment["DEEPSEEK_MEAL_PHOTO"] else {
+            throw XCTSkip("DEEPSEEK_API_KEY or DEEPSEEK_MEAL_PHOTO is not set")
+        }
+        let started = Date()
+        let estimate = try await MealPhotoAnalyzer(key: key) { try await URLSession(configuration: .ephemeral).data(for: $0) }
+            .analyze(jpeg: Data(contentsOf: URL(fileURLWithPath: path)), description: "", language: "Polish")
+        print("\nPOSIŁEK (\(Int(Date().timeIntervalSince(started))) s): \(estimate.confidence) \(estimate.absorption) \(estimate.note)")
+        for item in estimate.items { print(item) }
+        XCTAssertFalse(estimate.items.isEmpty)
+    }
 }

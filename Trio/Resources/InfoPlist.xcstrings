@@ -1112,7 +1112,7 @@
         "bg" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Camera is used to scan the code on your Dexcom sensor packaging."
+            "value" : "Camera is used to scan the code on your Dexcom sensor packaging and to photograph meals for a carb estimate."
           }
         },
         "cs" : {
@@ -1124,7 +1124,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Camera is used to scan the code on your Dexcom sensor packaging."
+            "value" : "Camera is used to scan the code on your Dexcom sensor packaging and to photograph meals for a carb estimate."
           }
         },
         "de" : {
@@ -1136,13 +1136,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Camera is used to scan the code on your Dexcom sensor packaging."
+            "value" : "Camera is used to scan the code on your Dexcom sensor packaging and to photograph meals for a carb estimate."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Camera is used to scan the code on your Dexcom sensor packaging."
+            "value" : "Camera is used to scan the code on your Dexcom sensor packaging and to photograph meals for a carb estimate."
           }
         },
         "fr" : {
@@ -1154,19 +1154,19 @@
         "he" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Camera is used to scan the code on your Dexcom sensor packaging."
+            "value" : "Camera is used to scan the code on your Dexcom sensor packaging and to photograph meals for a carb estimate."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Camera is used to scan the code on your Dexcom sensor packaging."
+            "value" : "Camera is used to scan the code on your Dexcom sensor packaging and to photograph meals for a carb estimate."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Camera is used to scan the code on your Dexcom sensor packaging."
+            "value" : "Camera is used to scan the code on your Dexcom sensor packaging and to photograph meals for a carb estimate."
           }
         },
         "nb-NO" : {
@@ -1178,55 +1178,55 @@
         "nl" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Camera is used to scan the code on your Dexcom sensor packaging."
+            "value" : "Camera is used to scan the code on your Dexcom sensor packaging and to photograph meals for a carb estimate."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aparat służy do zeskanowania kodu znajdującego się na opakowaniu sensora Dexcom."
+            "value" : "Aparat służy do skanowania kodu na opakowaniu sensora Dexcom oraz do robienia zdjęć posiłków, aby oszacować węglowodany."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Camera is used to scan the code on your Dexcom sensor packaging."
+            "value" : "Camera is used to scan the code on your Dexcom sensor packaging and to photograph meals for a carb estimate."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Camera is used to scan the code on your Dexcom sensor packaging."
+            "value" : "Camera is used to scan the code on your Dexcom sensor packaging and to photograph meals for a carb estimate."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Camera is used to scan the code on your Dexcom sensor packaging."
+            "value" : "Camera is used to scan the code on your Dexcom sensor packaging and to photograph meals for a carb estimate."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Camera is used to scan the code on your Dexcom sensor packaging."
+            "value" : "Camera is used to scan the code on your Dexcom sensor packaging and to photograph meals for a carb estimate."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Camera is used to scan the code on your Dexcom sensor packaging."
+            "value" : "Camera is used to scan the code on your Dexcom sensor packaging and to photograph meals for a carb estimate."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Camera is used to scan the code on your Dexcom sensor packaging."
+            "value" : "Camera is used to scan the code on your Dexcom sensor packaging and to photograph meals for a carb estimate."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Camera is used to scan the code on your Dexcom sensor packaging."
+            "value" : "Camera is used to scan the code on your Dexcom sensor packaging and to photograph meals for a carb estimate."
           }
         },
         "zh-Hans" : {

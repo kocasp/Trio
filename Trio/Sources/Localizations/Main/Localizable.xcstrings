@@ -415470,6 +415470,428 @@
           }
         }
       }
+    },
+    "Estimate from photo" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oszacuj ze zdjęcia"
+          }
+        }
+      }
+    },
+    "Meal from photo" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posiłek ze zdjęcia"
+          }
+        }
+      }
+    },
+    "Photo of the meal" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdjęcie posiłku"
+          }
+        }
+      }
+    },
+    "Take photo" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrób zdjęcie"
+          }
+        }
+      }
+    },
+    "Choose from library" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz z biblioteki"
+          }
+        }
+      }
+    },
+    "Add what you know, e.g. 200 g of rice, diet cola" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopisz, co wiesz, np. 200 g ryżu, cola zero"
+          }
+        }
+      }
+    },
+    "Analyzing… this can take a minute." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analizuję… może to potrwać minutę."
+          }
+        }
+      }
+    },
+    "Analyze meal" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analizuj posiłek"
+          }
+        }
+      }
+    },
+    "Analyze again" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analizuj ponownie"
+          }
+        }
+      }
+    },
+    "Put a fork or your hand next to the plate for scale. The photo is sent to DeepSeek when you tap Analyze." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połóż obok talerza widelec lub dłoń, żeby było widać skalę. Zdjęcie trafia do DeepSeek dopiero po stuknięciu „Analizuj”."
+          }
+        }
+      }
+    },
+    "Amount of %@ in grams" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ilość w gramach: %@"
+          }
+        }
+      }
+    },
+    "Carbs %@ · Fat %@ · Protein %@" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Węglowodany %1$@ · Tłuszcz %2$@ · Białko %3$@"
+          }
+        }
+      }
+    },
+    "What is on the plate" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co jest na talerzu"
+          }
+        }
+      }
+    },
+    "Correct the amounts, ideally by weighing. Swipe to remove what you will not eat." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Popraw ilości, najlepiej po zważeniu. Przesuń w lewo, aby usunąć to, czego nie zjesz."
+          }
+        }
+      }
+    },
+    "Carbs (without fiber)" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Węglowodany (bez błonnika)"
+          }
+        }
+      }
+    },
+    "Likely range" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prawdopodobny zakres"
+          }
+        }
+      }
+    },
+    "Fiber" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Błonnik"
+          }
+        }
+      }
+    },
+    "Absorption" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wchłanianie"
+          }
+        }
+      }
+    },
+    "Certainty" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pewność"
+          }
+        }
+      }
+    },
+    "This estimate is uncertain. Weigh the food or check the label." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To oszacowanie jest niepewne. Zważ jedzenie albo sprawdź etykietę."
+          }
+        }
+      }
+    },
+    "For the dose" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ważne dla dawki"
+          }
+        }
+      }
+    },
+    "Fat and protein can raise glucose hours later, and slow meals can need insulin later." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tłuszcz i białko mogą podnieść cukier po kilku godzinach, a wolno wchłaniany posiłek może wymagać insuliny później."
+          }
+        }
+      }
+    },
+    "Enter %lld g carbs" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz %lld g węglowodanów"
+          }
+        }
+      }
+    },
+    "Enter %lld g carbs, %lld g fat, %lld g protein" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz: węglowodany %1$lld g, tłuszcz %2$lld g, białko %3$lld g"
+          }
+        }
+      }
+    },
+    "This replaces the %@ g of carbs already entered." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastąpi to wpisane już %@ g węglowodanów."
+          }
+        }
+      }
+    },
+    "Trio then calculates the insulin. Nothing is saved or delivered until you confirm it there. AI can be wrong." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trio obliczy potem insulinę. Nic nie zostanie zapisane ani podane, dopóki tam tego nie zatwierdzisz. AI może się mylić."
+          }
+        }
+      }
+    },
+    "The photo of your meal, without its location" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdjęcie posiłku, bez lokalizacji"
+          }
+        }
+      }
+    },
+    "What you write about the meal" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To, co napiszesz o posiłku"
+          }
+        }
+      }
+    },
+    "DeepSeek is a company in China and processes the photo on its servers there. Your glucose, insulin and name are not sent. Avoid photos that show people or documents." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek to firma z Chin i przetwarza zdjęcie na tamtejszych serwerach. Twoje cukry, insulina i nazwisko nie są wysyłane. Unikaj zdjęć, na których widać ludzi lub dokumenty."
+          }
+        }
+      }
+    },
+    "I agree" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zgadzam się"
+          }
+        }
+      }
+    },
+    "The photo could not be opened." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się otworzyć zdjęcia."
+          }
+        }
+      }
+    },
+    "No food was recognized on this photo. Try another one." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie rozpoznano jedzenia na tym zdjęciu. Spróbuj z innym."
+          }
+        }
+      }
+    },
+    "Fast (absorption)" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fast"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybkie"
+          }
+        }
+      }
+    },
+    "Medium (absorption)" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Medium"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Średnie"
+          }
+        }
+      }
+    },
+    "Slow (absorption)" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Slow"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wolne"
+          }
+        }
+      }
+    },
+    "Low (certainty)" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Low"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niska"
+          }
+        }
+      }
+    },
+    "Medium (certainty)" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Medium"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Średnia"
+          }
+        }
+      }
+    },
+    "High (certainty)" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "High"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wysoka"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

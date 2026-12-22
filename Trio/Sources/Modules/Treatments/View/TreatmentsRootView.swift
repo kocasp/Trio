@@ -20,6 +20,7 @@ extension Treatments {
         @State var state = StateModel()
 
         @State private var showPresetSheet = false
+        @State private var showMealPhoto = false
         @State private var autofocus: Bool = true
         @State private var calculatorDetent = PresentationDetent.large
         @State private var pushed: Bool = false
@@ -238,6 +239,17 @@ extension Treatments {
             }
         }
 
+        /// Fills in a meal estimated from a photo, as if typed. The recommendation is recalculated; saving and the bolus
+        /// stay with the person.
+        private func enterMeal(_ totals: MealPhotoModel.Totals) {
+            state.carbs = Decimal(totals.carbs)
+            if state.useFPUconversion {
+                state.fat = Decimal(totals.fat)
+                state.protein = Decimal(totals.protein)
+            }
+            handleDebouncedInput()
+        }
+
         /// Determines the next field to focus on based on the current focused field.
         private func nextField(from current: FocusedField) -> FocusedField? {
             // If fat/protein fields are hidden, skip them in navigation
@@ -433,6 +445,13 @@ extension Treatments {
                                 carbsTextField()
                                     .id(FocusedField.carbs)
 
+                                Button {
+                                    focusedField = nil
+                                    showMealPhoto = true
+                                } label: {
+                                    Label(String(localized: "Estimate from photo"), systemImage: "camera")
+                                }
+
                                 if state.useFPUconversion {
                                     proteinAndFat()
                                         .id(FocusedField.fat)
@@ -596,6 +615,14 @@ extension Treatments {
                 showPresetSheet = false
             }) {
                 MealPresetView(state: state)
+            }
+            .sheet(isPresented: $showMealPhoto) {
+                MealPhotoView(
+                    model: MealPhotoModel(keychain: resolver.resolve(Keychain.self)!),
+                    entersFatAndProtein: state.useFPUconversion,
+                    currentCarbs: state.carbs,
+                    enter: enterMeal
+                )
             }
             .alert("Error while processing Treatment", isPresented: $state.showDeterminationFailureAlert) {
                 Button("OK", role: .cancel) {
